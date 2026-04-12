@@ -1075,7 +1075,7 @@ export default function CampDetail() {
           />
 
           <div className="grid gap-5 lg:grid-cols-3">
-            {camp.pricingOptions.map((option, index) => {
+            {camp.pricingOptions.length > 0 ? camp.pricingOptions.map((option, index) => {
               const active = selectedPricing === index;
 
               return (
@@ -1087,7 +1087,7 @@ export default function CampDetail() {
                     }}
                     className={`group flex h-full w-full flex-col rounded-[30px] border p-6 text-left backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 ${active
                         ? 'border-[#5d78ff]/40 bg-white/80 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_24px_64px_rgba(44,74,206,0.16)] ring-1 ring-[#5d78ff]/20'
-                        : 'border-white/40 bg-white/60 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_16px_rgba(15,23,42,0.04)] hover:border-white/60 hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_16px_48px_rgba(15,23,42,0.08)]'
+                        : 'border-white/40 bg-white/60 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_16px_rgba(15,23,42,0.03)] hover:border-white/60 hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_16px_48px_rgba(15,23,42,0.08)]'
                       }`}
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -1125,7 +1125,7 @@ export default function CampDetail() {
                   </button>
                 </VisualReveal>
               );
-            })}
+            }) : <div className="col-span-full py-10 text-center text-slate-400">Đang cập nhật chi phí...</div>}
           </div>
 
           {camp.companionOption ? (
@@ -1168,12 +1168,12 @@ export default function CampDetail() {
                 Những phần đã nằm sẵn trong trải nghiệm
               </h3>
               <ul className="mt-6 divide-y divide-slate-200">
-                {camp.included.map((item) => (
+                {camp.included.length > 0 ? camp.included.map((item) => (
                   <li key={item} className="flex items-start gap-3 py-3 text-sm leading-7 text-slate-600">
                     <Check className="mt-1 h-4 w-4 shrink-0 text-[#2C4ACE]" />
                     {item}
                   </li>
-                ))}
+                )) : <li className="py-3 text-sm text-slate-400 italic">Đang cập nhật...</li>}
               </ul>
             </div>
 
@@ -1220,14 +1220,14 @@ export default function CampDetail() {
       </section>
 
       {/* ── Camp experience highlights ── */}
-      {(camp.trainingFeatures?.length || camp.workshopTopics?.length || camp.safetyFeatures?.length || camp.stayFeatures?.length) ? (
-        <section className="bg-white py-16 text-slate-950">
-          <PageContainer>
-            <SectionHeading
-              eyebrow="Trải nghiệm trong camp"
-              title="Những gì bạn sẽ có."
-              description="Từ buổi tập đến không gian nghỉ ngơi — tất cả được thiết kế để bạn có block tập tốt nhất."
-            />
+      <section className="bg-white py-16 text-slate-950">
+        <PageContainer>
+          <SectionHeading
+            eyebrow="Trải nghiệm trong camp"
+            title="Những gì bạn sẽ có."
+            description="Từ buổi tập đến không gian nghỉ ngơi — tất cả được thiết kế để bạn có block tập tốt nhất."
+          />
+          {(camp.trainingFeatures?.length || camp.workshopTopics?.length || camp.safetyFeatures?.length || camp.stayFeatures?.length) ? (
             <div className="grid gap-6 md:grid-cols-2">
               {camp.trainingFeatures?.length ? (
                 <VisualReveal>
@@ -1307,42 +1307,48 @@ export default function CampDetail() {
                 </VisualReveal>
               ) : null}
             </div>
-          </PageContainer>
-        </section>
-      ) : null}
+          ) : (
+            <div className="py-10 text-center text-slate-400 italic">Đang cập nhật thông tin trải nghiệm...</div>
+          )}
+        </PageContainer>
+      </section>
 
       {/* ── Getting there ── */}
-      {camp.gettingThere ? (
-        <section className="bg-[#f2f5fa] py-16 text-slate-950">
-          <PageContainer>
-            <SectionHeading
-              eyebrow="Đăng ký và đến nơi"
-              title="Làm sao để đến đó?"
-              description={camp.gettingThere.address}
-            />
-            <div className="grid gap-6 lg:grid-cols-2">
-              {camp.gettingThere.options.map((opt, i) => (
-                <VisualReveal key={opt.label} delay={i * 70}>
-                  <div className="group rounded-[24px] border border-white/40 bg-white/60 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_16px_rgba(15,23,42,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white/60 hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_16px_48px_rgba(15,23,42,0.08)] md:p-7">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">{opt.label}</p>
-                    <p className="mt-3 text-sm leading-7 text-slate-600">{opt.description}</p>
+      <section className="bg-[#f2f5fa] py-16 text-slate-950">
+        <PageContainer>
+          <SectionHeading
+            eyebrow="Đăng ký và đến nơi"
+            title="Làm sao để đến đó?"
+            description={camp.gettingThere?.address || 'Thông tin về di chuyển và điểm tập trung đang được cập nhật.'}
+          />
+          {camp.gettingThere ? (
+            <>
+              <div className="grid gap-6 lg:grid-cols-2">
+                {camp.gettingThere.options.map((opt, i) => (
+                  <VisualReveal key={opt.label} delay={i * 70}>
+                    <div className="group rounded-[24px] border border-white/40 bg-white/60 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_16px_rgba(15,23,42,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white/60 hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_16px_48px_rgba(15,23,42,0.08)] md:p-7">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">{opt.label}</p>
+                      <p className="mt-3 text-sm leading-7 text-slate-600">{opt.description}</p>
+                    </div>
+                  </VisualReveal>
+                ))}
+              </div>
+              {camp.gettingThere.firstEvent ? (
+                <Reveal className="mt-6">
+                  <div className="rounded-[24px] border border-[#5d78ff]/20 bg-[#eef2ff] p-6 md:p-7">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#2C4ACE]">Sự kiện đầu tiên</p>
+                    <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{camp.gettingThere.firstEvent}</p>
                   </div>
-                </VisualReveal>
-              ))}
-            </div>
-            {camp.gettingThere.firstEvent ? (
-              <Reveal className="mt-6">
-                <div className="rounded-[24px] border border-[#5d78ff]/20 bg-[#eef2ff] p-6 md:p-7">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#2C4ACE]">Sự kiện đầu tiên</p>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{camp.gettingThere.firstEvent}</p>
-                </div>
-              </Reveal>
-            ) : null}
-          </PageContainer>
-        </section>
-      ) : null}
+                </Reveal>
+              ) : null}
+            </>
+          ) : (
+            <div className="py-10 text-center text-slate-400 italic">Chi tiết di chuyển đang được cập nhật...</div>
+          )}
+        </PageContainer>
+      </section>
 
-      {campCoaches.length ? (
+      {campCoaches.length > 0 ? (
         <section id="coach-dong-hanh" className="scroll-mt-32 bg-[#f4f7ff] py-16 text-slate-950">
           <PageContainer>
             <SectionHeading
@@ -1390,7 +1396,14 @@ export default function CampDetail() {
             </div>
           </PageContainer>
         </section>
-      ) : null}
+      ) : (
+        <section id="coach-dong-hanh" className="scroll-mt-32 bg-[#f4f7ff] py-16 text-slate-950">
+          <PageContainer>
+            <SectionHeading eyebrow="Coaches" title="Coach đồng hành." />
+            <div className="py-10 text-center text-slate-400 italic">Đang cập nhật danh sách coaches...</div>
+          </PageContainer>
+        </section>
+      )}
 
       <section id="faq" className="scroll-mt-32 bg-[#f2f5fa] py-16 text-slate-950">
         <PageContainer>
