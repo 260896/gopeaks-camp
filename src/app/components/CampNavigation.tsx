@@ -9,11 +9,9 @@ import logoLight from '@/src/imports/Gopeaks_Logo_Light.svg';
 import { PAGE_CONTAINER_CLASS } from './camp/CampSiteUI';
 
 const navItems = [
-  { label: 'Điểm đến', href: '/destinations' },
   { label: 'Camps', href: '/camps' },
   { label: 'Huấn luyện viên', href: '/coaches' },
   { label: 'Câu chuyện', href: '/stories' },
-  { label: 'Lưu trú', href: '/travel' },
   { label: 'FAQ', href: '/faq' },
 ];
 
@@ -209,6 +207,25 @@ export function CampNavigation() {
             >
               Nhận tư vấn
             </Link>
+            <div 
+              className="flex items-center gap-1 rounded-full p-1 transition-all duration-300 ml-1"
+              style={{
+                background: isTransparent ? 'rgba(255,255,255,0.08)' : 'rgba(148,163,184,0.12)',
+              }}
+            >
+              <button 
+                className="rounded-full px-2.5 py-1.5 text-[11px] font-bold text-white transition-colors"
+                style={{ background: '#162E97' }}
+              >
+                VI
+              </button>
+              <button 
+                className="rounded-full px-2.5 py-1.5 text-[11px] font-bold transition-colors hover:text-slate-900"
+                style={{ color: isTransparent ? 'rgba(255,255,255,0.6)' : 'rgba(30,41,59,0.6)' }}
+              >
+                EN
+              </button>
+            </div>
           </div>
 
           <button

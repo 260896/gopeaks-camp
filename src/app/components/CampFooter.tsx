@@ -114,21 +114,21 @@ export function CampFooter() {
           </div>
 
           <div className="md:col-span-3">
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Văn phòng</h4>
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">SHOWROOM</h4>
             <div className="mt-5 divide-y divide-slate-200 text-[14px] text-slate-600">
               <div className="pb-4">
                 <div className="flex items-center gap-2 font-semibold text-slate-950">
                   <MapPin className="h-4 w-4 text-[#2C4ACE]" />
                   Gopeaks Phú Mỹ Hưng
                 </div>
-                <p className="mt-2 leading-7">210 Phạm Thái Bường, Khu phố Mỹ Hoàng, phường Tân Hưng, TP.HCM.</p>
+                <p className="mt-2 text-[13px] leading-6">210 Phạm Thái Bường, Khu phố Mỹ Hoàng, phường Tân Phong, Quận 7, TP.HCM.</p>
               </div>
               <div className="pt-4">
                 <div className="flex items-center gap-2 font-semibold text-slate-950">
                   <MapPin className="h-4 w-4 text-[#2C4ACE]" />
                   Gopeaks Thủ Thiêm
                 </div>
-                <p className="mt-2 leading-7">Tầng 1, Lake View 2, 21 Tố Hữu, Thủ Thiêm, Thủ Đức, TP.HCM.</p>
+                <p className="mt-2 text-[13px] leading-6">Tầng 1, Lake View 2, 21 Tố Hữu, Thủ Thiêm, TP. Thủ Đức, TP.HCM.</p>
               </div>
             </div>
           </div>

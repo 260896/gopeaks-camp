@@ -95,46 +95,21 @@ export interface WPCamp {
   };
 }
 
-const CACHE_EXPIRATION_MS = 5 * 60 * 1000; // 5 minutes
-
-async function fetchWithCache<T>(url: string): Promise<T> {
-  if (typeof window !== 'undefined') {
-    try {
-      const cached = sessionStorage.getItem(url);
-      if (cached) {
-        const { data, timestamp } = JSON.parse(cached);
-        if (Date.now() - timestamp < CACHE_EXPIRATION_MS) {
-          return data;
-        }
-      }
-    } catch {
-      // Ignore sessionStorage parsing or access issues
-    }
-  }
-
-  const res = await fetch(url);
+async function fetchNoCache<T>(url: string): Promise<T> {
+  // Always bypass cache to get the freshest data from WordPress
+  const res = await fetch(url, { cache: 'no-store' });
   
   if (!res.ok) {
     throw new Error(`Failed to fetch ${url}`);
   }
   
-  const data = await res.json();
-  
-  if (typeof window !== 'undefined') {
-    try {
-      sessionStorage.setItem(url, JSON.stringify({ data, timestamp: Date.now() }));
-    } catch {
-      // Ignore quota exceeded or other storage errors
-    }
-  }
-  
-  return data;
+  return await res.json();
 }
 
 export async function fetchWPCamps(): Promise<WPCamp[]> {
   const url = `${WP_URL}/camp?_embed`;
   try {
-    return await fetchWithCache(url);
+    return await fetchNoCache(url);
   } catch (err) {
     console.error('Failed to fetch camps from WordPress:', err);
     return [];
@@ -144,7 +119,7 @@ export async function fetchWPCamps(): Promise<WPCamp[]> {
 export async function fetchWPCampBySlug(slug: string): Promise<WPCamp | null> {
   const url = `${WP_URL}/camp?slug=${slug}&_embed`;
   try {
-    const data = await fetchWithCache(url);
+    const data: WPCamp[] = await fetchNoCache(url);
     return data.length > 0 ? data[0] : null;
   } catch (err) {
     console.error(`Failed to fetch camp ${slug}:`, err);
@@ -155,6 +130,55 @@ export async function fetchWPCampBySlug(slug: string): Promise<WPCamp | null> {
 /**
  * Maps WordPress Camp Data to the local UpcomingCamp type
  */
+function formatWPCampDate(timeCamp: any): string {
+  if (!timeCamp) return 'Đang cập nhật';
+  if (typeof timeCamp === 'string') return timeCamp;
+  
+  // Unwrap if it's an array/repeater
+  if (Array.isArray(timeCamp) && timeCamp.length > 0) {
+    timeCamp = timeCamp[0];
+  }
+
+  const startStr = timeCamp.time_start || timeCamp.start;
+  const endStr = timeCamp.time_end || timeCamp.end;
+  
+  if (!startStr) {
+    // try to get first string value dynamically if format deviates
+    const vals = Object.values(timeCamp);
+    if (vals.length > 0 && typeof vals[0] === 'string') return vals[0];
+    return 'Đang cập nhật';
+  }
+
+  const parseDateStr = (dStr: string) => {
+      // Ymd (20260329) typical for ACF Date Picker rest api
+      if (/^\d{8}$/.test(dStr)) {
+          return { day: dStr.substring(6, 8), month: dStr.substring(4, 6), year: dStr.substring(0, 4) };
+      }
+      // Y-m-d or d/m/Y
+      const parts = dStr.split(/[-/.]/);
+      if (parts.length === 3) {
+          if (parts[0].length === 4) return { year: parts[0], month: parts[1], day: parts[2] };
+          return { day: parts[0], month: parts[1], year: parts[2] };
+      }
+      return null;
+  };
+
+  const start = parseDateStr(startStr);
+  if (!start) return startStr; 
+
+  const end = endStr ? parseDateStr(endStr) : null;
+
+  if (!end || (start.day === end.day && start.month === end.month && start.year === end.year)) {
+      return `${start.day}.${start.month}`;
+  }
+
+  if (start.month === end.month) {
+      return `${start.day}-${end.day}.${start.month}`;
+  }
+
+  return `${start.day}.${start.month}-${end.day}.${end.month}`;
+}
+
 export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
   const acf = wpCamp.acf || {};
   
@@ -288,7 +312,7 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
     seoTitle: `${acf.competition_camp || wpCamp.title.rendered || 'Camp Gopeaks'} | Gopeaks`,
     seoDescription: '', 
     link: wpCamp.link, // Pass through the link for RankMath
-    date: acf['time-camp'] || 'Đang cập nhật',
+    date: formatWPCampDate(acf['time-camp']),
     duration: acf.duration || 'Đang cập nhật',
     disciplines: ['Triathlon'], 
     level: 'Mọi cấp độ',
@@ -347,7 +371,7 @@ export async function fetchWPStories(): Promise<WPPost[]> {
   // Category 14 is 'Stories'
   const url = `${WP_URL}/posts?categories=14&_embed&per_page=100`;
   try {
-    return await fetchWithCache(url);
+    return await fetchNoCache(url);
   } catch (err) {
     console.error('Failed to fetch stories from WordPress:', err);
     return [];
@@ -360,7 +384,7 @@ export async function fetchWPStories(): Promise<WPPost[]> {
 export async function fetchWPPostBySlug(slug: string): Promise<WPPost | null> {
   const url = `${WP_URL}/posts?slug=${slug}&_embed`;
   try {
-    const posts = await fetchWithCache(url);
+    const posts: WPPost[] = await fetchNoCache(url);
     return posts.length > 0 ? posts[0] : null;
   } catch (err) {
     console.error(`Failed to fetch post with slug ${slug} from WordPress:`, err);
@@ -410,7 +434,7 @@ export function mapWPPostToStory(post: WPPost) {
 export async function fetchRankMathHead(url: string): Promise<string | null> {
   const reqUrl = `https://sub.gopeaks.coach/wp-json/rankmath/v1/getHead?url=${encodeURIComponent(url)}`;
   try {
-    const res = await fetchWithCache(reqUrl);
+    const res: any = await fetchNoCache(reqUrl);
     if (res && res.success && res.head) {
       return res.head;
     }

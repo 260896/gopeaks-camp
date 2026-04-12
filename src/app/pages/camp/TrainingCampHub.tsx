@@ -4,6 +4,7 @@ import { Link } from '../../lib/nextNavigation';
 import {
   ArrowRight,
   Calendar,
+  Clock,
   MapPin,
   Pause,
   Play,
@@ -681,79 +682,37 @@ function FullBleedFeature({
   );
 }
 
-function DestinationShowcaseSection() {
-  const [featured, firstSide, secondSide, footerPanel] = destinationShowcasePanels;
+function DestinationsGridSection() {
+  const destinations = [
+    { id: 'da-nang', name: 'Đà Nẵng', image: CAMP_IMAGES.coastalAerial },
+    { id: 'bau-trang', name: 'Bàu Trắng', image: CAMP_IMAGES.groupRide },
+    { id: 'da-lat', name: 'Đà Lạt', image: CAMP_IMAGES.coastalRoad },
+    { id: 'ho-tram', name: 'Hồ Tràm', image: CAMP_IMAGES.phuQuoc },
+  ];
 
   return (
-    <section className="bg-[#f4f7ff] px-6 py-12 text-slate-950 md:px-8 md:py-20 lg:px-10">
-      <div className="mx-auto max-w-[1460px]">
+    <section className="bg-white py-14 text-slate-950 md:py-20">
+      <div className="mx-auto w-full max-w-[1360px] px-6 md:px-8 lg:px-10">
         <SectionHeader
-          eyebrow="Điểm đến nổi bật"
-          title="Ba điểm đến cho ba kiểu race-cation."
+          eyebrow="Điểm đến"
+          title="Bắt đầu từ một điểm đến phù hợp."
           description="Chọn nơi hợp với mục tiêu và nhịp chuyến đi của bạn."
-          action={{ label: 'Xem điểm đến', to: '/destinations' }}
+          action={{ label: 'Xem tất cả', to: '/destinations' }}
         />
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.24fr_0.76fr]">
-          <VisualReveal>
-            <EditorialPanel
-              image={featured.image}
-              alt={featured.title}
-              label={featured.eyebrow}
-              title={featured.title}
-              description={featured.description}
-              className="min-h-[62svh] md:min-h-[720px]"
-              cta={featured.cta}
-              to={featured.to}
-            />
-          </VisualReveal>
-
-          <div className="grid gap-6">
-            <VisualReveal delay={90}>
-              <EditorialPanel
-                image={firstSide.image}
-                alt={firstSide.title}
-                label={firstSide.eyebrow}
-                title={firstSide.title}
-                description={firstSide.description}
-                className="min-h-[280px] md:min-h-[340px]"
-                cta={firstSide.cta}
-                to={firstSide.to}
-                compact
-              />
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-6">
+          {destinations.map((dest, i) => (
+            <VisualReveal key={dest.id} delay={i * 80}>
+              <Link to={`/destinations/${dest.id}`} className="group relative block aspect-[3/4] overflow-hidden rounded-[24px]">
+                <ImageWithFallback src={dest.image} alt={dest.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.1]" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-80" />
+                <div className="absolute inset-0 flex items-center justify-center p-4">
+                  <h3 className="text-center text-[22px] font-semibold text-white transition-transform duration-500 group-hover:scale-110">{dest.name}</h3>
+                </div>
+              </Link>
             </VisualReveal>
-
-            <VisualReveal delay={150}>
-              <EditorialPanel
-                image={secondSide.image}
-                alt={secondSide.title}
-                label={secondSide.eyebrow}
-                title={secondSide.title}
-                description={secondSide.description}
-                className="min-h-[280px] md:min-h-[340px]"
-                cta={secondSide.cta}
-                to={secondSide.to}
-                compact
-              />
-            </VisualReveal>
-          </div>
+          ))}
         </div>
-
-        <VisualReveal delay={240} className="mt-12 md:mt-14">
-          <div className="border-t border-slate-200 pt-8 md:pt-10">
-            <EditorialPanel
-              image={footerPanel.image}
-              alt={footerPanel.title}
-              label={footerPanel.eyebrow}
-              title={footerPanel.title}
-              description={footerPanel.description}
-              className="min-h-[220px] md:min-h-[240px]"
-              cta={footerPanel.cta}
-              to={footerPanel.to}
-              compact
-            />
-          </div>
-        </VisualReveal>
       </div>
     </section>
   );
@@ -805,7 +764,7 @@ function FeaturedPackagesSection() {
   }
 
   return (
-    <section className="bg-white py-14 text-slate-950 md:py-20">
+    <section className="bg-white py-14 text-slate-950 md:py-20 lg:py-24">
       <div className="mx-auto max-w-[1460px] px-6 md:px-8 lg:px-10">
         <SectionHeader
           eyebrow="Camp sắp tới"
@@ -815,7 +774,7 @@ function FeaturedPackagesSection() {
         />
 
         <VisualReveal delay={70}>
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {camps.map((camp, index) => (
               <PackageCard
                 key={camp.id}
@@ -839,9 +798,15 @@ function FeaturedPackagesSection() {
 }
 
 function ExperienceFlowSection() {
+  const itineraryItems = [
+    { step: '01', title: 'Đến nơi', description: 'Check-in, nhận trang phục camp và briefing kỹ thuật cùng coach.', image: CAMP_IMAGES.roomStay },
+    { step: '02', title: 'Brick làm quen địa hình', description: 'Cảm nhận đường, gió và kiểm tra thiết bị với buổi đạp nhẹ ven biển.', image: CAMP_IMAGES.groupRide },
+    { step: '03', title: 'Buổi brick chính', description: 'Thực dượt race simulation với đầy đủ professional support và tiếp tế.', image: CAMP_IMAGES.raceDay },
+  ];
+
   return (
-    <section className="relative overflow-hidden bg-[#eef4ff] py-14 text-slate-950 md:py-20">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_84%_18%,rgba(4,237,247,0.08),transparent_22%),radial-gradient(circle_at_16%_82%,rgba(44,74,206,0.12),transparent_22%)] opacity-70" />
+    <section className="relative overflow-hidden bg-[#f4f7ff] py-14 text-slate-950 md:py-20">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_84%_18%,rgba(4,237,247,0.06),transparent_22%),radial-gradient(circle_at_16%_82%,rgba(44,74,206,0.10),transparent_22%)] opacity-70" />
 
       <div className="relative mx-auto max-w-[1460px] px-6 md:px-8 lg:px-10">
         <SectionHeader
@@ -850,11 +815,11 @@ function ExperienceFlowSection() {
           description="Thiết kế chuẩn bị cho những giải đấu quan trọng nhất của bạn."
         />
 
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
-          {experienceFlow.map((item, index) => (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {itineraryItems.map((item, index) => (
             <VisualReveal key={item.step} delay={index * 70}>
               <div className="group rounded-[20px] bg-white/70 p-3 pb-5 transition-all duration-400 hover:-translate-y-1 hover:bg-white hover:shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
-                <div className="relative h-[180px] overflow-hidden rounded-[16px]">
+                <div className="relative h-[220px] overflow-hidden rounded-[16px]">
                   <ImageWithFallback src={item.image} alt={item.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   <div className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[11px] font-bold text-[#2C4ACE] shadow-sm backdrop-blur-sm">
@@ -863,8 +828,8 @@ function ExperienceFlowSection() {
                 </div>
                 <div className="mt-4 px-1">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#2C4ACE]/60">{`Nhịp ${item.step}`}</p>
-                  <h3 className="mt-2 text-[20px] font-semibold tracking-[-0.04em] text-slate-950">{index === 1 ? 'Brick làm quen địa hình' : index === 2 ? 'Buổi brick chính' : item.title}</h3>
-                  <p className="mt-2 max-w-[22ch] text-[13px] leading-6 text-slate-600">{index === 1 ? 'Cảm nhận đường, gió và kiểm tra thiết bị.' : index === 2 ? 'Race simulation với professional support.' : item.description}</p>
+                  <h3 className="mt-2 text-[20px] font-semibold tracking-[-0.04em] text-slate-950">{item.title}</h3>
+                  <p className="mt-2 max-w-[28ch] text-[13px] leading-6 text-slate-600">{item.description}</p>
                 </div>
               </div>
             </VisualReveal>
@@ -877,78 +842,9 @@ function ExperienceFlowSection() {
 
 
 function MemoriesSection() {
-  const [stories, setStories] = useState<{
-    title: string;
-    destination: string;
-    image: string;
-    to: string;
-    person: string;
-    role: string;
-    avatar: string;
-    quote: string;
-  }[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const wpData = await fetchWPStories();
-        if (wpData && wpData.length > 0) {
-          const mapped = wpData.map(mapWPPostToStory);
-          const mappedToMemory = mapped.slice(0, 3).map(s => ({
-            title: s.title,
-            destination: s.destination,
-            image: s.image,
-            to: `/stories/${s.id}`,
-            person: s.testimonial.name,
-            role: 'Athlete',
-            avatar: s.testimonial.avatar,
-            quote: s.excerpt
-          }));
-          setStories(mappedToMemory);
-        }
-      } catch (err) {
-        console.error('Failed to load stories:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
-
-  if (loading && stories.length === 0) {
-    return (
-      <section className="bg-white px-6 py-14 text-slate-950 md:px-8 md:py-20 lg:px-10">
-        <div className="mx-auto max-w-[1460px]">
-          <SectionHeader
-            eyebrow="Đang tải dữ liệu..."
-            title={
-              <>
-                <div className="h-10 w-[40%] rounded-lg bg-slate-200 animate-pulse mt-1" />
-              </>
-            }
-            description=""
-            action={{ label: 'Xem stories', to: '/stories' }}
-          />
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
-            <div className="min-h-[640px] rounded-[24px] bg-slate-100 animate-pulse" />
-            <div className="grid gap-8">
-              <div className="min-h-[200px] rounded-[20px] bg-slate-100 animate-pulse" />
-              <div className="min-h-[200px] rounded-[20px] bg-slate-100 animate-pulse" />
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (stories.length === 0) return null;
-
-  const [featuredMemory, ...otherMemories] = stories;
-
   return (
     <section className="bg-white px-6 py-14 text-slate-950 md:px-8 md:py-20 lg:px-10">
-      <div className="mx-auto max-w-[1460px]">
+      <div className="mx-auto max-w-[1360px]">
         <SectionHeader
           eyebrow="Ký ức"
           title="Những chuyến đi đã qua."
@@ -956,63 +852,35 @@ function MemoriesSection() {
           action={{ label: 'Xem stories', to: '/stories' }}
         />
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
-          <VisualReveal>
-            <Link to={featuredMemory.to} className="group relative block min-h-[640px] overflow-hidden rounded-[24px] transition-shadow duration-500 hover:shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
-              <ImageWithFallback src={featuredMemory.image} alt={featuredMemory.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" loading="lazy" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,16,34,0.04)_0%,rgba(10,16,34,0.14)_40%,rgba(10,16,34,0.86)_100%)]" />
+        <VisualReveal>
+          <Link to="/stories" className="group relative block min-h-[520px] md:min-h-[640px] overflow-hidden rounded-[32px] md:rounded-[48px] shadow-[0_32px_80px_rgba(15,23,42,0.12)]">
+            <ImageWithFallback src={CAMP_IMAGES.memoryOne} alt="Bàu Trắng Stories" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,16,34,0)_40%,rgba(10,16,34,0.88)_100%)]" />
 
-              <div className="relative z-10 flex min-h-[640px] flex-col p-6 md:p-8">
-                <GlowPill>{featuredMemory.destination}</GlowPill>
+            <div className="relative z-10 flex min-h-[520px] md:min-h-[640px] flex-col p-8 md:p-12 lg:p-14">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
+                Athlete Story
+              </div>
 
-                <div className="mt-auto max-w-[480px]">
-                  <h3 className="max-w-[14ch] text-[clamp(1.4rem,3vw,2.2rem)] font-medium leading-[1.1] tracking-[-0.03em] text-white">
-                    {featuredMemory.title}
-                  </h3>
-                  <div className="mt-4 flex items-center gap-3">
-                    <ImageWithFallback src={featuredMemory.avatar} alt={featuredMemory.person} className="h-9 w-9 rounded-full object-cover ring-2 ring-white/20" loading="lazy" />
-                    <div>
-                      <p className="text-[13px] font-semibold text-white">{featuredMemory.person}</p>
-                      <p className="text-[10px] uppercase tracking-[0.18em] text-white/46">{featuredMemory.role}</p>
-                    </div>
+              <div className="mt-auto max-w-[620px]">
+                <h3 className="text-[clamp(1.8rem,4.2vw,3.2rem)] font-bold leading-[1.04] tracking-[-0.04em] text-white">
+                  Bàu Trắng: Cuối tuần tập dượt chuẩn bị thi đấu.
+                </h3>
+                <div className="mt-6 flex items-center gap-4">
+                  <div className="h-11 w-11 rounded-full bg-white/20 ring-2 ring-white/20" />
+                  <div>
+                    <p className="text-[15px] font-semibold text-white">Athlete Gopeaks</p>
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-white/50">Triathlete</p>
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white transition-all duration-300 group-hover:gap-3">
-                    Đọc câu chuyện
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
+                </div>
+                <div className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  Xem story
+                  <ArrowRight className="h-4 w-4" />
                 </div>
               </div>
-            </Link>
-          </VisualReveal>
-          <div className="grid gap-8">
-            {otherMemories.map((item, index) => (
-              <VisualReveal key={item.title} delay={index * 90}>
-                <Link to={item.to} className="group grid gap-5 border-t border-slate-200 pt-6 transition-all duration-300 hover:bg-slate-50/60 md:grid-cols-[220px_1fr] md:items-start md:rounded-2xl md:p-4 md:pt-6">
-                  <div className="relative h-[200px] overflow-hidden rounded-[20px]">
-                    <ImageWithFallback src={item.image} alt={item.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" loading="lazy" />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,16,34,0.04)_0%,rgba(10,16,34,0.44)_100%)]" />
-                  </div>
-                  <div className="max-w-[480px]">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{item.destination}</p>
-                    <h3 className="mt-3 text-[22px] font-medium leading-[1.1] tracking-[-0.03em] text-slate-950">{item.title}</h3>
-                    <p className="mt-4 text-[14px] leading-7 text-slate-700">&quot;{item.quote}&quot;</p>
-                    <div className="mt-4 flex items-center gap-3">
-                      <ImageWithFallback src={item.avatar} alt={item.person} className="h-10 w-10 rounded-full object-cover" loading="lazy" />
-                      <div>
-                        <p className="text-sm font-semibold text-slate-950">{item.person}</p>
-                        <p className="text-xs uppercase tracking-[0.16em] text-slate-400">{item.role}</p>
-                      </div>
-                    </div>
-                    <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#2C4ACE] transition-all duration-300 group-hover:gap-3">
-                      Đọc câu chuyện
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </Link>
-              </VisualReveal>
-            ))}
-          </div>
-        </div>
+            </div>
+          </Link>
+        </VisualReveal>
       </div>
     </section>
   );
@@ -1020,17 +888,16 @@ function MemoriesSection() {
 
 function IncludedSection() {
   const customIncluded = [
-    { title: 'Lưu trú gần route tập', description: 'Ưu tiên vị trí, giấc ngủ và nhịp sinh hoạt tối ưu cho việc tập luyện.' },
-    { title: 'Dinh dưỡng trọn gói', description: 'Đầy đủ bữa sáng, trưa, tối được thiết kế phù hợp cho vận động viên.' },
-    { title: 'Workshop & Tư vấn', description: 'Chia sẻ từ các chuyên gia về kỹ thuật, pacing và chiến thuật thi đấu.' },
-    { title: 'Thiết lập route bơi', description: 'Bố trí phao tiêu, thuyền support và đảm bảo an toàn tuyệt đối khi bơi biển.' },
-    { title: 'Hậu cần & Tiếp tế', description: 'Xe hỗ trợ, nước uống, điện giải, gel và recovery phục vụ suốt các buổi tập.' },
-    { title: 'Nhóm giới hạn', description: 'Ít người hơn, chăm sóc kỹ hơn và dễ dàng kết nối cùng đồng đội.' },
+    { title: 'Nơi lưu trú', description: 'Gần route tập, yên tĩnh và tiện nghi.', icon: MapPin },
+    { title: 'Dinh dưỡng', description: 'Thiết kế riêng cho athlete vận động mạnh.', icon: Users },
+    { title: 'Workshop', description: 'Chia sẻ kỹ thuật từ coach chuyên môn.', icon: Star },
+    { title: 'Setup route tập', description: 'Đảm bảo route an toàn, đúng target race.', icon: ShieldCheck },
+    { title: 'Hậu cần', description: 'Xe support, nước và tiếp tế suốt buổi tập.', icon: Clock },
   ];
 
   return (
-    <section className="relative overflow-hidden bg-[#eef4ff] py-14 text-slate-950 md:py-20">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_14%,rgba(4,237,247,0.08),transparent_24%)]" />
+    <section className="relative overflow-hidden bg-white py-14 text-slate-950 md:py-20 lg:py-24">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_14%,rgba(4,237,247,0.04),transparent_24%)]" />
       <div className="relative mx-auto max-w-[1460px] px-6 md:px-8 lg:px-10">
         <SectionHeader
           eyebrow="Tiện ích"
@@ -1038,15 +905,15 @@ function IncludedSection() {
           description="Dòng chảy chuẩn bị mượt mà, không cần lo thêm gì khi đến camp."
         />
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {customIncluded.map((item, index) => (
             <VisualReveal key={item.title} delay={index * 70}>
-              <div className="group rounded-[20px] border border-white/40 bg-white/60 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_16px_rgba(15,23,42,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white/60 hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_16px_48px_rgba(15,23,42,0.08)]">
-                <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#eef2ff] text-[#2C4ACE] transition-colors duration-300 group-hover:bg-[#2C4ACE] group-hover:text-white">
-                  <ShieldCheck className="h-5 w-5" />
+              <div className="group h-full rounded-[24px] border border-slate-100 bg-slate-50/50 p-6 transition-all duration-300 hover:border-white hover:bg-white hover:shadow-[0_12px_40px_rgba(15,23,42,0.06)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white text-[#2C4ACE] shadow-sm transition-colors duration-300 group-hover:bg-[#2C4ACE] group-hover:text-white">
+                  <item.icon className="h-5 w-5" />
                 </div>
-                <h3 className="mt-5 text-[22px] font-semibold leading-[1.08] tracking-[-0.04em] text-slate-950">{item.title}</h3>
-                <p className="mt-3 max-w-[32ch] text-[13px] leading-6 text-slate-600">{item.description}</p>
+                <h3 className="mt-5 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-slate-950">{item.title}</h3>
+                <p className="mt-2 text-[13px] leading-6 text-slate-500">{item.description}</p>
               </div>
             </VisualReveal>
           ))}
@@ -1058,42 +925,38 @@ function IncludedSection() {
 
 function FinalCTASection() {
   return (
-    <section className="bg-white px-6 py-10 text-slate-950 md:px-8 md:py-14 lg:px-10">
+    <section className="bg-white py-10 text-slate-950 md:py-14">
       <VisualReveal>
-        <div className="relative mx-auto min-h-[68svh] max-w-[1460px] overflow-hidden rounded-[24px]">
+        <div className="relative mx-auto min-h-[72svh] overflow-hidden rounded-[40px] md:rounded-[60px] max-w-[1460px]">
           <ImageWithFallback src={finalCtaContent.image} alt={finalCtaContent.title} className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(10,16,34,0.26),rgba(4,237,247,0.14),rgba(44,74,206,0.58))]" />
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(10,16,34,0.18),rgba(44,74,206,0.38))]" />
 
-          <div className="relative z-10 flex min-h-[68svh] items-end justify-between gap-5 p-6 md:p-10 lg:p-12">
-            <div className="max-w-[620px]">
-              <div className="mb-5 flex flex-wrap items-center gap-3">
+          <div className="relative z-10 flex min-h-[72svh] items-center justify-center p-6 text-center md:p-10 lg:p-12">
+            <div className="max-w-[820px]">
+              <div className="mb-6 flex justify-center">
                 <GlowPill>{finalCtaContent.eyebrow}</GlowPill>
               </div>
 
-              <h2 className="max-w-[9ch] text-[clamp(2.1rem,5.2vw,4.2rem)] font-medium leading-[0.96] tracking-[-0.05em] text-white">
+              <h2 className="text-[clamp(2.4rem,6vw,4.8rem)] font-bold leading-[1] tracking-[-0.05em] text-white">
                 {finalCtaContent.title}
               </h2>
-              <p className="mt-3 max-w-lg text-[13px] leading-6 text-white/72">{finalCtaContent.description}</p>
+              <p className="mt-6 mx-auto max-w-xl text-[16px] leading-7 text-white/86">
+                {finalCtaContent.description}
+              </p>
 
-              <div className="mt-7 flex flex-col gap-4 sm:flex-row">
+              <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Link to={finalCtaContent.primary.to} className="inline-flex">
-                  <GlowButton>
+                  <GlowButton className="min-w-[180px]">
                     {finalCtaContent.primary.label}
                     <ArrowIcon />
                   </GlowButton>
                 </Link>
                 <Link to={finalCtaContent.secondary.to} className="inline-flex">
-                  <GlowButton light>
+                  <GlowButton light className="min-w-[180px]">
                     {finalCtaContent.secondary.label}
                     <ArrowIcon />
                   </GlowButton>
                 </Link>
-              </div>
-
-              <div className="mt-7 flex flex-wrap gap-3 opacity-90">
-                {finalCtaContent.chips.map((chip) => (
-                  <GlowPill key={chip}>{chip}</GlowPill>
-                ))}
               </div>
             </div>
           </div>
@@ -1149,12 +1012,11 @@ export default function TrainingCampHub() {
       <CampNavigation />
       <Hero />
       <PartnerSection />
-      <QuickFactsBar />
       <FeaturedPackagesSection />
       <ExperienceFlowSection />
-      <DestinationShowcaseSection />
       <MemoriesSection />
       <IncludedSection />
+      <DestinationsGridSection />
       <FinalCTASection />
       <CampFooter />
       <ChatBubble />
@@ -1163,45 +1025,119 @@ export default function TrainingCampHub() {
 }
 
 function PartnerSection() {
-  const partners = [
-    'IRONMAN', 'TRIFACTOR', 'Vietnam FesTRIval', 'GOPEAKS', 'Magene', 
-    'FITZONE', 'TRIKIDS', 'Tempo', '137 degrees', 'Chidory', 
-    'V-race', 'Upace', 'Leomo', 'Tailwind', 'Garmin'
+  const mainPartners = [
+    { name: 'Main partner 1', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639236/Gopeaks_Logo-21_pnglgu.png' },
+    { name: 'Main partner 2', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639235/Gopeaks_Logo-22_gqq9xg.png' },
+    { name: 'Main partner 3', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775790419/event-vietnam-festrival-2025-organizer-logo_ptvhld.png' },
+  ];
+
+  const teamPartners = [
+    { name: 'Team partner 1', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639235/Gopeaks_Logo-24_kejnuh.png' },
+    { name: 'Team partner 2', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639235/Gopeaks_Logo-25_fducjk.png' },
+    { name: 'Team partner 3', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639235/Gopeaks_Logo-28_dowzys.png' },
+    { name: 'Team partner 4', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639235/Gopeaks_Logo-26_h5xjvc.png' },
+    { name: 'Team partner 5', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639236/Gopeaks_Logo-31_eh5duq.png' },
+    { name: 'Team partner 6', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639236/Gopeaks_Logo-29_anjiuv.png', scale: 1.16 },
+    { name: 'Team partner 7', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775639236/Gopeaks_Logo-30_mfkpts.png', scale: 1.16 },
+    { name: 'AN Applied', logo: 'https://res.cloudinary.com/dxai5ztql/image/upload/q_auto/f_auto/v1775722336/AN_Applied_Logo_June_2025_zy35jk.avif' },
   ];
 
   return (
-    <section className="bg-white py-12 overflow-hidden">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <p className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-10">
-          Đồng hành cùng các giải đấu & đối tác lớn
-        </p>
-        <div className="relative">
-          <div className="flex animate-marquee whitespace-nowrap gap-12 items-center">
-            {partners.map((name, i) => (
-              <span key={i} className="text-xl md:text-2xl font-black italic tracking-tighter text-slate-200 hover:text-[#162E97] transition-colors duration-300">
-                {name}
-              </span>
-            ))}
-            {/* Duplicate for infinite effect */}
-            {partners.map((name, i) => (
-              <span key={`dup-${i}`} className="text-xl md:text-2xl font-black italic tracking-tighter text-slate-200 hover:text-[#162E97] transition-colors duration-300">
-                {name}
-              </span>
-            ))}
+    <section className="bg-white py-10 text-slate-950 md:py-14">
+      <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="max-w-[760px]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-slate-400">Sponsors</p>
+            <h2 className="mt-3 max-w-[11ch] text-[clamp(2rem,8vw,4.2rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-slate-950" style={{ textWrap: 'balance' as any }}>
+              Đồng hành cùng Gopeaks.
+            </h2>
           </div>
-          <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-white to-transparent z-10" />
-          <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-white to-transparent z-10" />
-        </div>
+        </Reveal>
+
+        <Reveal delay={100} className="mt-10">
+          <div className="border border-slate-200 bg-white">
+            <div className="border-b border-slate-200 px-5 py-4 md:px-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-950">Main partners</p>
+            </div>
+
+            <div className="grid grid-cols-1 border-b border-slate-200 md:grid-cols-3">
+              {mainPartners.map((p, i) => (
+                <div key={i} className={i > 0 ? 'border-t border-slate-200 md:border-l md:border-t-0' : ''}>
+                  <div className="group relative overflow-hidden border border-slate-200 bg-white min-h-[220px] md:min-h-[260px]">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(4,237,247,0.10),transparent_42%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                    <div className="relative flex items-center justify-center px-6 min-h-[220px] py-12 md:min-h-[260px]">
+                      <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+                        <img
+                          src={p.logo}
+                          alt={p.name}
+                          className="absolute inset-0 m-auto h-auto w-full object-contain transition-all duration-500 group-hover:scale-[1.02] group-hover:opacity-0 max-h-[108px] md:max-h-[132px]"
+                          loading="lazy"
+                          style={{ filter: 'grayscale(1) brightness(0.22) contrast(1.1)', opacity: 0.82 }}
+                        />
+                        <img
+                          src={p.logo}
+                          alt={p.name}
+                          className="relative h-auto w-full object-contain transition-all duration-500 group-hover:scale-[1.02] group-hover:opacity-100 max-h-[108px] md:max-h-[132px]"
+                          loading="lazy"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-b border-slate-200 px-5 py-4 md:px-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-950">All team partners</p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4">
+              {teamPartners.map((p, i) => {
+                const isSecondCol = i % 2 !== 0;
+                const isNotFirstRowOnMobile = i >= 2;
+                const isNotFirstRowOnDesktop = i >= 4;
+
+                return (
+                  <div key={i} className={`
+                    ${isSecondCol ? 'border-l border-slate-200' : ''} 
+                    ${isNotFirstRowOnMobile ? 'border-t border-slate-200' : ''}
+                    md:border-l md:border-slate-200
+                    ${isNotFirstRowOnDesktop ? 'md:border-t' : 'md:border-t-0'}
+                  `}>
+                    <div className="group relative overflow-hidden border border-slate-200 bg-white min-h-[160px] md:min-h-[176px]">
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(4,237,247,0.10),transparent_42%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                      <div className="relative flex items-center justify-center px-6 min-h-[160px] py-8 md:min-h-[176px]">
+                        <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+                          <img
+                            src={p.logo}
+                            alt={p.name}
+                            className="absolute inset-0 m-auto h-auto w-full object-contain transition-all duration-500 group-hover:scale-[1.02] group-hover:opacity-0 max-h-[58px] md:max-h-[68px]"
+                            loading="lazy"
+                            style={{ filter: 'grayscale(1) brightness(0.22) contrast(1.1)', opacity: 0.82, transform: `scale(${p.scale || 1})` }}
+                          />
+                          <img
+                            src={p.logo}
+                            alt={p.name}
+                            className="relative h-auto w-full object-contain transition-all duration-500 group-hover:scale-[1.02] group-hover:opacity-100 max-h-[58px] md:max-h-[68px]"
+                            loading="lazy"
+                            style={{ transform: `scale(${p.scale || 1})` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="col-span-2 grid grid-cols-3 border-t border-slate-200 md:col-span-4 md:grid-cols-3">
+                <div className="flex min-h-[112px] items-center justify-center border-r border-slate-200 px-4 py-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">More partners soon</div>
+                <div className="flex min-h-[112px] items-center justify-center border-r border-slate-200 px-4 py-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Brand collabs</div>
+                <div className="flex min-h-[112px] items-center justify-center px-4 py-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Community support</div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
-      <style>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-          animation: marquee 30s linear infinite;
-        }
-      `}</style>
     </section>
   );
 }

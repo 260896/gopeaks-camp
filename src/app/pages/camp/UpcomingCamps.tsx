@@ -25,9 +25,25 @@ import { getCamps } from '../../lib/api';
 
 type CampStatus = 'past' | 'next' | 'upcoming';
 
-function getCampMonth(dateStr: string): number {
-  const match = dateStr.match(/tháng\s*(\d+)/i);
-  return match ? parseInt(match[1]) : 12;
+export function getCampDateInfo(dateStr: string): { month: number, day: number, exact: number } {
+  if (!dateStr) return { month: 12, day: 15, exact: 12 };
+  const s = dateStr.toLowerCase().trim();
+  let day = 15;
+  let month = 12;
+
+  const matchThang = s.match(/tháng\s*(\d+)/);
+  if (matchThang) {
+    month = parseInt(matchThang[1], 10);
+  } else {
+    // E.g: 29.03, 14-16.08, 15/11/2026
+    const matchDot = s.match(/(\d{1,2})[./](\d{1,2})/);
+    if (matchDot) {
+      day = parseInt(matchDot[1], 10);
+      month = parseInt(matchDot[2], 10);
+    }
+  }
+
+  return { month, day, exact: month + (day - 15) / 30 };
 }
 
 function computeStatuses(campsList: UpcomingCamp[]): Map<string, CampStatus> {
@@ -35,14 +51,14 @@ function computeStatuses(campsList: UpcomingCamp[]): Map<string, CampStatus> {
   const nowMonth = (now.getFullYear() - 2026) * 12 + now.getMonth() + 1;
 
   const sorted = [...campsList].sort(
-    (a, b) => getCampMonth(a.date) - getCampMonth(b.date),
+    (a, b) => getCampDateInfo(a.date).exact - getCampDateInfo(b.date).exact,
   );
 
   const map = new Map<string, CampStatus>();
   let nextAssigned = false;
 
   for (const camp of sorted) {
-    const m = getCampMonth(camp.date);
+    const m = getCampDateInfo(camp.date).exact;
     if (m < nowMonth) {
       map.set(camp.id, 'past');
     } else if (!nextAssigned) {
@@ -82,12 +98,6 @@ const STATUS_CONFIG = {
   },
 };
 
-const TIMELINE_MONTHS = [
-  { label: 'T1', pos: 1 }, { label: 'T2', pos: 2 }, { label: 'T3', pos: 3 },
-  { label: 'T4', pos: 4 }, { label: 'T5', pos: 5 }, { label: 'T6', pos: 6 },
-  { label: 'T7', pos: 7 }, { label: 'T8', pos: 8 }, { label: 'T9', pos: 9 },
-  { label: 'T10', pos: 10 }, { label: 'T11', pos: 11 }, { label: 'T12', pos: 12 },
-];
 
 export default function UpcomingCamps() {
   const [camps, setCamps] = useState<UpcomingCamp[]>([]);
@@ -100,7 +110,7 @@ export default function UpcomingCamps() {
         if (wpData && wpData.length > 0) {
           const mapped = wpData.map(mapWPCampToUpcomingCamp) as UpcomingCamp[];
           // Sort camps by month once loaded
-          const sorted = mapped.sort((a, b) => getCampMonth(a.date) - getCampMonth(b.date));
+          const sorted = mapped.sort((a, b) => getCampDateInfo(a.date).exact - getCampDateInfo(b.date).exact);
           setCamps(sorted);
         }
       } catch (err) {
@@ -121,7 +131,11 @@ export default function UpcomingCamps() {
   );
 
   const nowMonth = new Date().getMonth() + 1;
-  const nowPct = ((nowMonth - 0.5) / 12) * 100;
+  const currentDayPct = (new Date().getDate() / 31) * 100;
+  
+  const [activeMonth, setActiveMonth] = useState<number>(nowMonth);
+  const nextMonth = () => setActiveMonth(m => (m === 12 ? 1 : m + 1));
+  const prevMonth = () => setActiveMonth(m => (m === 1 ? 12 : m - 1));
 
   if (loading && camps.length === 0) {
     return (
@@ -149,6 +163,8 @@ export default function UpcomingCamps() {
     );
   }
 
+  const activeCamps = camps.filter(c => getCampDateInfo(c.date).month === activeMonth);
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f4f7ff] text-slate-950">
       <CampNavigation />
@@ -160,106 +176,128 @@ export default function UpcomingCamps() {
         image={heroImage}
         chips={['Training camp triathlon', 'Race-cation Việt Nam', 'Nhóm giới hạn']}
         metrics={[
-          { label: 'Camp trong năm', value: String(camps.length) },
-          { label: 'Điểm đến', value: '3' },
+          { label: 'Camp trong tháng', value: String(activeCamps.length) },
+          { label: 'Tổng camp năm', value: String(camps.length) },
           { label: 'Quy mô tối đa', value: '24 người' },
           { label: 'Còn chỗ', value: String(camps.reduce((s, c) => s + (c.seatsLeft ?? 0), 0)) },
         ]}
       />
 
-      {/* ── Year timeline strip ── */}
-      <div className="bg-white border-b border-slate-100">
-        <PageContainer>
+      {/* ── Month timeline strip ── */}
+      <div className="border-b border-slate-100 bg-white">
+        <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="py-8">
-              <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-400">Lịch năm 2026</p>
-
+            <div className="py-6">
               <div className="relative">
-                {/* Month labels */}
-                <div className="flex justify-between">
-                  {TIMELINE_MONTHS.map((m) => (
-                    <span
-                      key={m.label}
-                      className={`text-[10px] font-medium ${m.pos === nowMonth ? 'font-bold text-[#2C4ACE]' : 'text-slate-300'}`}
-                    >
-                      {m.label}
-                    </span>
-                  ))}
-                </div>
+                <div className="hidden rounded-[32px] border border-[#e5ebfa] bg-[linear-gradient(180deg,#ffffff_0%,#f7faff_100%)] p-4 shadow-[0_24px_70px_rgba(15,23,42,0.055)] md:block md:p-6">
+                  <div className="flex justify-between items-center pb-4 px-2">
+                    <div className="flex gap-2">
+                       <button onClick={prevMonth} className="px-3 py-1.5 rounded-full bg-white border border-[#e5ebfa] shadow-sm hover:bg-slate-50 hover:text-[#162E97] text-slate-400 font-bold transition-all">&larr;</button>
+                       <button onClick={nextMonth} className="px-3 py-1.5 rounded-full bg-white border border-[#e5ebfa] shadow-sm hover:bg-slate-50 hover:text-[#162E97] text-slate-400 font-bold transition-all">&rarr;</button>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[13px] font-black uppercase tracking-[0.2em] text-[#162E97]">Tháng {activeMonth} / 2026</div>
+                    </div>
+                  </div>
+                  <div className="relative h-[276px] overflow-hidden rounded-[24px] bg-[radial-gradient(circle_at_top,rgba(242,246,255,0.95),rgba(255,255,255,0)_58%)] lg:h-[292px]">
+                    {[1, 5, 10, 15, 20, 25, 30].map((day) => {
+                      const pct = (day / 31) * 100;
+                      return (
+                        <div key={`day-label-${day}`} className="absolute -translate-x-1/2 text-center" style={{ left: `${pct}%`, top: '220px' }}>
+                          <div className={`text-[11px] font-semibold ${activeMonth === nowMonth && day === new Date().getDate() ? 'text-[#2C4ACE]' : 'text-slate-300'}`}>Ngày {day}</div>
+                        </div>
+                      );
+                    })}
+                    <div className="absolute left-0 right-0 h-[5px] rounded-full bg-[#eef2f8]" style={{ top: '198px' }}></div>
+                    <div className="absolute h-[5px] rounded-full bg-[linear-gradient(90deg,#c2cffd_0%,#6f88f4_52%,#2C4ACE_100%)] transition-all duration-700" style={{ left: '0px', top: '198px', width: activeMonth < nowMonth ? '100%' : activeMonth === nowMonth ? `${currentDayPct}%` : '0%' }}></div>
+                    
+                    <div>
+                      {activeCamps.map((camp, i) => {
+                        const day = getCampDateInfo(camp.date).day;
+                        const pct = (day / 31) * 100;
+                        const status = statusMap.get(camp.id) ?? 'upcoming';
+                        const topOffsets = [24, 70, 116];
+                        const top = topOffsets[i % 3];
+                        const lineHeight = 156 - top;
+                        
+                        return (
+                          <div key={`desktop-${camp.id}`}>
+                            <div className="group absolute -translate-x-1/2 text-center" aria-label={camp.title} style={{ left: `${pct}%`, top: `${top}px`, width: '152px' }}>
+                              <div className={`rounded-[20px] border px-4 py-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.07)] transition-all duration-300 ${status === 'next' ? 'border-[#2C4ACE]/20 bg-[#233ca8] text-white' : status === 'past' ? 'border-[#edf1f7] bg-[#f6f8fb] text-slate-500' : 'border-[#e3eaff] bg-white text-[#2C4ACE]'}`}>
+                                <div className="text-left text-[12px] font-semibold leading-[1.16] text-balance">{camp.title}</div>
+                              </div>
+                              <div className="absolute top-full left-1/2 w-px -translate-x-1/2 bg-[linear-gradient(180deg,rgba(216,224,242,0.96),rgba(216,224,242,0.2))]" style={{ height: `${lineHeight}px` }}></div>
+                            </div>
+                            <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${pct}%`, top: '200.5px' }}>
+                              <div className={`h-3.5 w-3.5 rounded-full border-2 border-white shadow-[0_0_0_5px_rgba(255,255,255,0.9)] ${status === 'next' ? 'bg-[#2C4ACE]' : status === 'past' ? 'bg-slate-300' : 'bg-[#93a3e8]'}${status === 'next' ? ' ring-4 ring-[#2C4ACE]/18' : ''}`}></div>
+                            </div>
+                            <div className="absolute -translate-x-1/2 text-center" style={{ left: `${pct}%`, top: '246px' }}>
+                              <div className={`text-[10px] font-bold tracking-[-0.02em] ${status === 'next' ? 'text-[#2C4ACE]' : status === 'past' ? 'text-slate-500' : 'text-[#2C4ACE]'}`}>{camp.date}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
 
-                {/* Base track */}
-                <div className="relative mt-3 h-1.5 rounded-full bg-slate-100">
-                  {/* Progress fill up to now */}
-                  <div
-                    className="absolute left-0 top-0 h-full rounded-full transition-all duration-700"
-                    style={{
-                      width: `${nowPct}%`,
-                      background: 'linear-gradient(90deg, #93a3e8 0%, #2C4ACE 100%)',
-                    }}
-                  />
-
-                  {/* Camp dots */}
-                  {camps.map((camp) => {
-                    const month = getCampMonth(camp.date);
-                    const pct = ((month - 0.5) / 12) * 100;
-                    const status = statusMap.get(camp.id) ?? 'upcoming';
-                    const cfg = STATUS_CONFIG[status];
-                    return (
-                      <div
-                        key={camp.id}
-                        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
-                        style={{ left: `${pct}%` }}
-                      >
-                        <div className={`h-4 w-4 rounded-full border-2 border-white ${cfg.dotCls}`} />
-                      </div>
-                    );
-                  })}
-
-                  {/* NOW indicator */}
-                  <div
-                    className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
-                    style={{ left: `${nowPct}%` }}
-                  >
-                    <div className="h-3 w-3 rounded-full border-2 border-white bg-[#2C4ACE] shadow-[0_0_0_3px_rgba(44,74,206,0.22)]" />
+                      {activeMonth === nowMonth && (
+                        <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${currentDayPct}%`, top: '200.5px' }}>
+                          <div className="relative flex h-6 w-6 items-center justify-center rounded-full border border-white bg-[#dce5ff] shadow-[0_0_0_6px_rgba(44,74,206,0.08)]">
+                            <div className="pointer-events-none absolute inset-0 rounded-full bg-[#2C4ACE]/30 animate-ping"></div>
+                            <div className="h-3 w-3 rounded-full bg-[#2C4ACE] shadow-[0_0_0_2px_white]"></div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                {/* "Hôm nay" label above NOW indicator */}
-                <div className="relative h-5">
-                  <div
-                    className="absolute -translate-x-1/2"
-                    style={{ left: `${nowPct}%` }}
-                  >
-                    <span className="whitespace-nowrap text-[10px] font-bold text-[#2C4ACE]">Hôm nay</span>
+                <div className="md:hidden">
+                  <div className="flex items-center justify-between mb-4 px-2">
+                    <button onClick={prevMonth} className="px-3 py-1.5 rounded-full bg-white border border-[#e5ebfa] hover:bg-slate-50 text-slate-400 font-bold">&larr;</button>
+                    <div className="text-[13px] font-black uppercase text-[#162E97]">Tháng {activeMonth}</div>
+                    <button onClick={nextMonth} className="px-3 py-1.5 rounded-full bg-white border border-[#e5ebfa] hover:bg-slate-50 text-slate-400 font-bold">&rarr;</button>
                   </div>
-                </div>
-
-                {/* Camp labels + dates below dots */}
-                <div className="relative mt-1 h-12">
-                  {camps.map((camp) => {
-                    const month = getCampMonth(camp.date);
-                    const pct = ((month - 0.5) / 12) * 100;
-                    const status = statusMap.get(camp.id) ?? 'upcoming';
-                    const cfg = STATUS_CONFIG[status];
-                    return (
-                      <div
-                        key={camp.id}
-                        className="absolute -translate-x-1/2"
-                        style={{ left: `${pct}%` }}
-                      >
-                        <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${cfg.badgeCls}`}>
-                          {camp.destinationName}
-                        </span>
-                        <div className="mt-1 text-center text-[9px] font-medium text-slate-400">{camp.date}</div>
-                      </div>
-                    );
-                  })}
+                  
+                  <div className="relative h-20 rounded-[24px] border border-[#e6ebfa] bg-white px-4 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
+                    <div className="absolute left-4 right-4 top-10 h-[3px] rounded-full bg-[#eef2f8]"></div>
+                    {activeCamps.map((camp) => {
+                      const day = getCampDateInfo(camp.date).day;
+                      const pct = (day / 31) * 100;
+                      const status = statusMap.get(camp.id) ?? 'upcoming';
+                      return (
+                        <div key={`mobile-dot-${camp.id}`} className="absolute top-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `calc(${pct}% - 4px)` }}>
+                          <div className={`h-3.5 w-3.5 rounded-full border-2 border-white ${status === 'next' ? 'bg-[#2C4ACE] ring-4 ring-[#2C4ACE]/18' : status === 'past' ? 'bg-slate-300' : 'bg-[#93a3e8]'}`}></div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  
+                  <div className="mt-5 grid gap-3">
+                    {activeCamps.length === 0 && (
+                      <div className="text-center py-6 text-sm text-slate-400">Không có giải đấu nào.</div>
+                    )}
+                    {activeCamps.map((camp) => {
+                      const status = statusMap.get(camp.id) ?? 'upcoming';
+                      return (
+                        <div key={`mobile-card-${camp.id}`} className={`rounded-[22px] border px-4 py-4 text-left shadow-[0_10px_26px_rgba(15,23,42,0.04)] transition-all duration-300 ${status === 'next' ? 'border-[#cfd8ff] bg-[#f5f7ff]' : 'border-slate-200 bg-white'}`}>
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">{camp.date}</div>
+                            <span className={`rounded-full px-3 py-1 text-[10px] font-semibold ${status === 'next' ? 'bg-[#162E97] text-white' : status === 'past' ? 'bg-slate-100 text-slate-500' : 'bg-[#eef2ff] text-[#2C4ACE]'}`}>
+                              {status === 'next' ? 'Sắp diễn ra' : status === 'past' ? 'Đã diễn ra' : 'Sắp tới'}
+                            </span>
+                          </div>
+                          <div className="mt-2 text-[18px] font-semibold leading-[1.2] text-slate-950 text-balance">{camp.title}</div>
+                          <div className="mt-2 text-sm leading-6 text-slate-600">Race week tổ chức tại {camp.destinationName}.</div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
           </Reveal>
-        </PageContainer>
+        </div>
       </div>
+
 
       {/* ── Camp cards ── */}
       <section className="bg-white py-14 text-slate-950">

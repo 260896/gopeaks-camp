@@ -220,8 +220,8 @@ export const includedSupport = [
 
 export const finalCtaContent = {
   eyebrow: 'Chọn chuyến tiếp theo',
-  title: 'Bắt đầu từ một điểm đến phù hợp.',
-  description: 'Mỗi camp chỉ nhận nhóm nhỏ. Nếu bạn có race trong tầm tay, đây là lúc chốt cả hai cùng một chuyến.',
+  title: 'Chọn điểm đến phù hợp với mục tiêu của bạn.',
+  description: 'Dù bạn đang chuẩn bị cho giải đấu hay cần một lộ trình tập luyện bài bản, chúng tôi luôn có điểm đến phù hợp nhất.',
   image: CAMP_IMAGES.phuQuoc,
   primary: { label: 'Xem điểm đến', to: '/destinations' },
   secondary: { label: 'Nhận tư vấn', to: '/apply' },
