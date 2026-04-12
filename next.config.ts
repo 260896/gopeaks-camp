@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'sub.gopeaks.coach',
+        hostname: 'apicms.gopeaks.camp',
       },
       {
         protocol: 'https',

@@ -1,6 +1,6 @@
 import { CAMP_IMAGES } from '../data/campData';
 
-export const WP_URL = 'https://sub.gopeaks.coach/wp-json/wp/v2';
+export const WP_URL = 'https://apicms.gopeaks.camp/wp-json/wp/v2';
 
 export interface WPCamp {
   id: number;
@@ -10,7 +10,7 @@ export interface WPCamp {
   content: { rendered: string };
   featured_media: number;
   acf: {
-    banner?: string | number | { url?: string; source_url?: string }; 
+    banner?: string | number | { url?: string; source_url?: string };
     image_banner?: string;
     location?: string;
     coach?: string | Array<string | { post_title?: string; title?: { rendered?: string }; name?: string }>;
@@ -88,7 +88,7 @@ export interface WPCamp {
     safety_features?: string | string[];
   };
   _embedded?: {
-    'wp:featuredmedia'?: Array<{ 
+    'wp:featuredmedia'?: Array<{
       source_url: string;
       alt_text?: string;
     }>;
@@ -98,11 +98,11 @@ export interface WPCamp {
 async function fetchNoCache<T>(url: string): Promise<T> {
   // Always bypass cache to get the freshest data from WordPress
   const res = await fetch(url, { cache: 'no-store' });
-  
+
   if (!res.ok) {
     throw new Error(`Failed to fetch ${url}`);
   }
-  
+
   return await res.json();
 }
 
@@ -133,7 +133,7 @@ export async function fetchWPCampBySlug(slug: string): Promise<WPCamp | null> {
 function formatWPCampDate(timeCamp: any): string {
   if (!timeCamp) return 'Đang cập nhật';
   if (typeof timeCamp === 'string') return timeCamp;
-  
+
   // Unwrap if it's an array/repeater
   if (Array.isArray(timeCamp) && timeCamp.length > 0) {
     timeCamp = timeCamp[0];
@@ -141,7 +141,7 @@ function formatWPCampDate(timeCamp: any): string {
 
   const startStr = timeCamp.time_start || timeCamp.start;
   const endStr = timeCamp.time_end || timeCamp.end;
-  
+
   if (!startStr) {
     // try to get first string value dynamically if format deviates
     const vals = Object.values(timeCamp);
@@ -150,30 +150,30 @@ function formatWPCampDate(timeCamp: any): string {
   }
 
   const parseDateStr = (dStr: string) => {
-      // Ymd (20260329) typical for ACF Date Picker rest api
-      if (/^\d{8}$/.test(dStr)) {
-          return { day: dStr.substring(6, 8), month: dStr.substring(4, 6), year: dStr.substring(0, 4) };
-      }
-      // Y-m-d or d/m/Y
-      const parts = dStr.split(/[-/.]/);
-      if (parts.length === 3) {
-          if (parts[0].length === 4) return { year: parts[0], month: parts[1], day: parts[2] };
-          return { day: parts[0], month: parts[1], year: parts[2] };
-      }
-      return null;
+    // Ymd (20260329) typical for ACF Date Picker rest api
+    if (/^\d{8}$/.test(dStr)) {
+      return { day: dStr.substring(6, 8), month: dStr.substring(4, 6), year: dStr.substring(0, 4) };
+    }
+    // Y-m-d or d/m/Y
+    const parts = dStr.split(/[-/.]/);
+    if (parts.length === 3) {
+      if (parts[0].length === 4) return { year: parts[0], month: parts[1], day: parts[2] };
+      return { day: parts[0], month: parts[1], year: parts[2] };
+    }
+    return null;
   };
 
   const start = parseDateStr(startStr);
-  if (!start) return startStr; 
+  if (!start) return startStr;
 
   const end = endStr ? parseDateStr(endStr) : null;
 
   if (!end || (start.day === end.day && start.month === end.month && start.year === end.year)) {
-      return `${start.day}.${start.month}`;
+    return `${start.day}.${start.month}`;
   }
 
   if (start.month === end.month) {
-      return `${start.day}-${end.day}.${start.month}`;
+    return `${start.day}-${end.day}.${start.month}`;
   }
 
   return `${start.day}.${start.month}-${end.day}.${end.month}`;
@@ -181,14 +181,14 @@ function formatWPCampDate(timeCamp: any): string {
 
 export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
   const acf = wpCamp.acf || {};
-  
+
   // Handle banner image (Try image_banner first, then banner ACF, then featured media)
   let imageUrl = '';
-  
+
   if (acf.image_banner && typeof acf.image_banner === 'string') {
     imageUrl = acf.image_banner;
-  } 
-  
+  }
+
   if (!imageUrl && acf.banner) {
     if (typeof acf.banner === 'string') {
       imageUrl = acf.banner;
@@ -196,7 +196,7 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
       imageUrl = acf.banner.url || acf.banner.source_url || '';
     }
   }
-  
+
   if (!imageUrl && wpCamp._embedded?.['wp:featuredmedia']?.[0]) {
     imageUrl = wpCamp._embedded['wp:featuredmedia'][0].source_url;
   }
@@ -214,93 +214,95 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
   }
 
   // Mapping logic for repeaters with sub-field name detection
-  const highlights = Array.isArray(acf.camp_experience) 
-    ? acf.camp_experience.map(i => i.title_camp_experience || i.highlight || i.text || Object.values(i)[0] as string) 
+  const highlights = Array.isArray(acf.camp_experience)
+    ? acf.camp_experience.map(i => i.title_camp_experience || i.highlight || i.text || Object.values(i)[0] as string)
     : [];
 
-  const included = Array.isArray(acf.service_camp) 
-    ? acf.service_camp.map(i => i.service_name || i.item || i.text || Object.values(i)[0] as string) 
+  const included = Array.isArray(acf.service_camp)
+    ? acf.service_camp.map(i => i.service_name || i.item || i.text || Object.values(i)[0] as string)
     : [];
 
-  const notIncluded = Array.isArray((acf as any).not_included_camp) 
-    ? (acf as any).not_included_camp.map((i: any) => i.item || i.text || Object.values(i)[0] as string) 
+  const notIncluded = Array.isArray((acf as any).not_included_camp)
+    ? (acf as any).not_included_camp.map((i: any) => i.item || i.text || Object.values(i)[0] as string)
     : [];
 
-  const logistics = Array.isArray((acf as any).logistics_camp) 
-    ? (acf as any).logistics_camp.map((i: any) => i.item || i.text || Object.values(i)[0] as string) 
+  const logistics = Array.isArray((acf as any).logistics_camp)
+    ? (acf as any).logistics_camp.map((i: any) => i.item || i.text || Object.values(i)[0] as string)
     : [];
 
-  const pricingOptions = Array.isArray(acf.participation_fee) 
+  const pricingOptions = Array.isArray(acf.participation_fee)
     ? acf.participation_fee.map(i => ({
-        name: i.package_name || i.room_type || i.name || 'Gói Camp',
-        title: i.package_name || i.title || 'Trọn gói',
-        price: i.price_package || i.price || 'Liên hệ',
-        note: i.short_desc || i.note || '',
-        summary: i.long_desc || i.summary || '',
-        featured: !!(i.is_featured || i.featured || i.badge?.toLowerCase().includes('phổ biến'))
-      }))
+      name: i.package_name || i.room_type || i.name || 'Gói Camp',
+      title: i.package_name || i.title || 'Trọn gói',
+      price: i.price_package || i.price || 'Liên hệ',
+      note: i.short_desc || i.note || '',
+      summary: i.long_desc || i.summary || '',
+      featured: !!(i.is_featured || i.featured || i.badge?.toLowerCase().includes('phổ biến'))
+    }))
     : [];
 
   const itinerary = Array.isArray(acf.go_camp)
     ? acf.go_camp.map(i => ({
-        day: Number(i.day) || 1,
-        title: i.title || i.location_camp || '',
-        activities: typeof i.activities === 'string' 
-          ? i.activities.split('\n').filter(a => a.trim()) 
-          : (Array.isArray(i.activities) ? (i.activities as unknown[]).map(a => typeof a === 'object' && a !== null ? ((a as { text?: string }).text || Object.values(a)[0]) : a) : [])
-      }))
+      day: Number(i.day) || 1,
+      title: i.title || i.location_camp || '',
+      activities: typeof i.activities === 'string'
+        ? i.activities.split('\n').filter(a => a.trim())
+        : (Array.isArray(i.activities) ? (i.activities as unknown[]).map(a => typeof a === 'object' && a !== null ? ((a as { text?: string }).text || Object.values(a)[0]) : a) : [])
+    }))
     : [];
 
   const programDays = Array.isArray(acf.timeline_camp)
     ? acf.timeline_camp.map(day => {
-        // Handle new timeline structure (sections + activities)
-        if (day.sections && Array.isArray(day.sections)) {
-          return {
-            id: day.id || `day-${Math.random().toString(36).slice(2, 9)}`,
-            label: day.day_title || day.label || 'Day',
-            subtitle: day.day_heading || '',
-            date: day.date || '',
-            summary: day.summary || '',
-            periods: day.sections.map(sec => ({
-              label: sec.section_name || '',
-              entries: Array.isArray(sec.activities) 
-                ? sec.activities.map(it => ({
-                    time: it.time || '',
-                    title: it.title || '',
-                    description: it.description || '',
-                    block: (it.type?.toUpperCase() || 'LOGISTICS') as any
-                  }))
-                : []
-            })),
-            items: [] // legacy compatibility
-          };
-        }
-        // Handle legacy/alternate structure (items)
-        const items = Array.isArray(day.items) 
-            ? day.items.map((it: any) => ({
-                time: it.time || it.time_start_end || '',
-                title: it.title || it.title_item || '',
-                description: typeof it.description === 'string' ? it.description : (typeof it.details === 'string' ? it.details : (Array.isArray(it.details) ? it.details.join('\n') : (it.desc_item || ''))),
-                details: typeof it.details === 'string' ? [it.details] : (Array.isArray(it.details) ? it.details : (it.desc_item ? [it.desc_item] : []))
-              }))
-            : [];
-
+      // Handle new timeline structure (sections + activities)
+      if (day.sections && Array.isArray(day.sections)) {
         return {
           id: day.id || `day-${Math.random().toString(36).slice(2, 9)}`,
-          label: day.day_title || day.label || '',
+          label: day.day_title || day.label || 'Day',
           subtitle: day.day_heading || '',
-          date: day.date || day.date_timeline || '',
-          summary: day.summary || day.summary_timeline || '',
-          periods: items.length > 0 ? [{ label: 'Chi tiết', entries: items.map(it => ({ 
-            time: it.time, 
-            title: it.title, 
-            description: it.description, 
+          date: day.date || '',
+          summary: day.summary || '',
+          periods: day.sections.map(sec => ({
+            label: sec.section_name || '',
+            entries: Array.isArray(sec.activities)
+              ? sec.activities.map(it => ({
+                time: it.time || '',
+                title: it.title || '',
+                description: it.description || '',
+                block: (it.type?.toUpperCase() || 'LOGISTICS') as any
+              }))
+              : []
+          })),
+          items: [] // legacy compatibility
+        };
+      }
+      // Handle legacy/alternate structure (items)
+      const items = Array.isArray(day.items)
+        ? day.items.map((it: any) => ({
+          time: it.time || it.time_start_end || '',
+          title: it.title || it.title_item || '',
+          description: typeof it.description === 'string' ? it.description : (typeof it.details === 'string' ? it.details : (Array.isArray(it.details) ? it.details.join('\n') : (it.desc_item || ''))),
+          details: typeof it.details === 'string' ? [it.details] : (Array.isArray(it.details) ? it.details : (it.desc_item ? [it.desc_item] : []))
+        }))
+        : [];
+
+      return {
+        id: day.id || `day-${Math.random().toString(36).slice(2, 9)}`,
+        label: day.day_title || day.label || '',
+        subtitle: day.day_heading || '',
+        date: day.date || day.date_timeline || '',
+        summary: day.summary || day.summary_timeline || '',
+        periods: items.length > 0 ? [{
+          label: 'Chi tiết', entries: items.map(it => ({
+            time: it.time,
+            title: it.title,
+            description: it.description,
             details: it.details,
-            block: (it as any).type?.toUpperCase() || 'LOGISTICS' 
-          })) }] : [],
-          items: items
-        }
-      })
+            block: (it as any).type?.toUpperCase() || 'LOGISTICS'
+          }))
+        }] : [],
+        items: items
+      }
+    })
     : [];
 
   return {
@@ -310,11 +312,11 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
     title: acf.competition_camp || wpCamp.title.rendered || 'Đang cập nhật',
     subtitle: wpCamp.title.rendered || 'Đang cập nhật',
     seoTitle: `${acf.competition_camp || wpCamp.title.rendered || 'Camp Gopeaks'} | Gopeaks`,
-    seoDescription: '', 
+    seoDescription: '',
     link: wpCamp.link, // Pass through the link for RankMath
     date: formatWPCampDate(acf['time-camp']),
     duration: acf.duration || 'Đang cập nhật',
-    disciplines: ['Triathlon'], 
+    disciplines: ['Triathlon'],
     level: 'Mọi cấp độ',
     priceFrom: acf.price || 'Đang cập nhật',
     seatsTotal: Number(acf.max_people) || 0,
@@ -356,7 +358,7 @@ export interface WPPost {
   head?: string;
   seoHead?: string;
   _embedded?: {
-    'wp:featuredmedia'?: Array<{ 
+    'wp:featuredmedia'?: Array<{
       source_url: string;
       alt_text?: string;
     }>;
@@ -432,7 +434,7 @@ export function mapWPPostToStory(post: WPPost) {
  * Fetches RankMath SEO Head for a given WordPress URL
  */
 export async function fetchRankMathHead(url: string): Promise<string | null> {
-  const reqUrl = `https://sub.gopeaks.coach/wp-json/rankmath/v1/getHead?url=${encodeURIComponent(url)}`;
+  const reqUrl = `https://apicms.gopeaks.camp/wp-json/rankmath/v1/getHead?url=${encodeURIComponent(url)}`;
   try {
     const res: any = await fetchNoCache(reqUrl);
     if (res && res.success && res.head) {

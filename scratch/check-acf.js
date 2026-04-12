@@ -1,5 +1,5 @@
 
-const WP_URL = 'https://sub.gopeaks.coach/wp-json/wp/v2';
+const WP_URL = 'https://apicms.gopeaks.camp/wp-json/wp/v2';
 const slug = 'training-camp-ven-bien-da-nang';
 
 async function checkACF() {

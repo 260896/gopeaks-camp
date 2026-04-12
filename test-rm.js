@@ -1,5 +1,5 @@
 async function checkRankMath() {
-  const url = 'https://sub.gopeaks.coach/wp-json/wp/v2/posts?slug=hanh-trinh-chinh-phuc-ironman-cua-mot-tan-binh';
+  const url = 'https://apicms.gopeaks.camp/wp-json/wp/v2/posts?slug=hanh-trinh-chinh-phuc-ironman-cua-mot-tan-binh';
   console.log(`Fetching ${url}`);
   const res = await fetch(url);
   const data = await res.json();
@@ -16,7 +16,7 @@ async function checkRankMath() {
   }
 
   // Also check head route
-  const headUrl = 'https://sub.gopeaks.coach/wp-json/rankmath/v1/getHead?url=https://sub.gopeaks.coach/stories/hanh-trinh-chinh-phuc-ironman-cua-mot-tan-binh/';
+  const headUrl = 'https://apicms.gopeaks.camp/wp-json/rankmath/v1/getHead?url=https://apicms.gopeaks.camp/stories/hanh-trinh-chinh-phuc-ironman-cua-mot-tan-binh/';
   console.log(`\nFetching ${headUrl}`);
   const headRes = await fetch(headUrl);
   try {
