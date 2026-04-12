@@ -18,6 +18,7 @@ import {
 } from '../../components/camp/CampSiteUI';
 import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
 import { usePageSEO } from '../../hooks/usePageSEO';
+import { useRankMathSEO } from '../../hooks/useRankMathSEO';
 import { CAMP_IMAGES } from '../../data/campData';
 import { fetchWPStoryBySlug, mapWPPostToStory, WPPost } from '../../lib/wordpress';
 
@@ -47,10 +48,14 @@ export default function StoryDetail() {
   const story = post ? mapWPPostToStory(post) : null;
   const acf = post?.acf || {};
 
+  // Giữ lại custom SEO cho title/description fallback nếu RankMath chậm
   usePageSEO(
     story ? `${story.title} | Câu chuyện từ training camp Gopeaks` : 'Story | Gopeaks',
     acf.intro || story?.excerpt || 'Đọc câu chuyện thật từ các athlete đã tham gia training camp cùng Gopeaks.',
   );
+
+  // Fetch và inject RankMath SEO Tags từ WordPress API bằng link thực tế
+  useRankMathSEO(post?.link || null);
 
   if (loading) {
     return (

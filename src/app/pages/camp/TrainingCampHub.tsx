@@ -193,9 +193,8 @@ function GlowButton({
   return (
     <span className={`group edge-glow-btn ${light ? 'edge-glow-btn-light' : ''} relative inline-flex rounded-full p-[1px] ${className}`}>
       <span
-        className={`relative z-10 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-transform duration-300 group-hover:-translate-y-px ${
-          light ? 'bg-white text-slate-950' : 'text-white'
-        }`}
+        className={`relative z-10 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-transform duration-300 group-hover:-translate-y-px ${light ? 'bg-white text-slate-950' : 'text-white'
+          }`}
         style={
           light
             ? { boxShadow: '0 10px 24px rgba(255,255,255,0.20)' }
@@ -217,9 +216,8 @@ function SectionEyebrow({
 }) {
   return (
     <p
-      className={`text-[11px] font-semibold uppercase tracking-[0.26em] ${
-        invert ? 'text-white/48' : 'text-slate-500'
-      }`}
+      className={`text-[11px] font-semibold uppercase tracking-[0.26em] ${invert ? 'text-white/48' : 'text-slate-500'
+        }`}
     >
       {text}
     </p>
@@ -245,18 +243,16 @@ function SectionHeader({
         <div className="max-w-[760px]">
           <SectionEyebrow text={eyebrow} invert={invert} />
           <h2
-            className={`mt-3 text-[clamp(1.9rem,4vw,3.15rem)] leading-[0.98] tracking-tight ${
-              invert ? 'text-white' : 'text-slate-950'
-            }`}
+            className={`mt-3 text-[clamp(1.9rem,4vw,3.15rem)] leading-[0.98] tracking-tight ${invert ? 'text-white' : 'text-slate-950'
+              }`}
             style={{ fontWeight: 700 }}
           >
             {title}
           </h2>
           {description ? (
             <p
-              className={`mt-4 max-w-xl text-[14px] leading-6 ${
-                invert ? 'text-white/62' : 'text-slate-600'
-              }`}
+              className={`mt-4 max-w-xl text-[14px] leading-6 ${invert ? 'text-white/62' : 'text-slate-600'
+                }`}
             >
               {description}
             </p>
@@ -266,9 +262,8 @@ function SectionHeader({
         {action ? (
           <Link
             to={action.to}
-            className={`inline-flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:gap-3 ${
-              invert ? 'text-white/86' : 'text-slate-700'
-            }`}
+            className={`inline-flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:gap-3 ${invert ? 'text-white/86' : 'text-slate-700'
+              }`}
           >
             {action.label}
             <ArrowRight className="h-4 w-4" />
@@ -399,18 +394,18 @@ function Hero() {
             className="mb-6 text-[clamp(2.7rem,6.2vw,4.9rem)] leading-[1.02] tracking-tight text-white"
             style={{ fontWeight: 700 }}
           >
-            Tập hết mình.
+            Tập hết mình
             <br />
             <span
               className="bg-clip-text text-transparent"
               style={{ backgroundImage: `linear-gradient(135deg, ${BRAND_CYAN}, #93c5fd)` }}
             >
-              Hồi phục trọn vẹn.
+              Thực chiến trước ngày thi
             </span>
           </h1>
 
           <p className="mb-10 max-w-md text-[15px] leading-7 text-white/68">
-            Training camp và race-cation tại những điểm đến đẹp, lịch gọn và đủ đáng nhớ để bạn muốn quay lại.
+            Các training camp Gopeaks được thiết kế để chuẩn bị tối ưu cho những giải đấu quan trọng nhất của bạn.
           </p>
 
           <div className="flex flex-col gap-4 sm:flex-row">
@@ -491,7 +486,7 @@ function Hero() {
 function EditorialPanel({
   image,
   alt,
-  label,
+  _label,
   title,
   description,
   className = '',
@@ -512,11 +507,10 @@ function EditorialPanel({
   const [hovered, setHovered] = useState(false);
 
   const Wrapper = to ? Link : 'div';
-  const wrapperProps = to ? { to } : {};
 
   return (
     <Wrapper
-      {...(wrapperProps as any)}
+      {...(to ? { to } : {})}
       className={`group relative flex flex-col overflow-hidden rounded-[24px] bg-slate-100 ${className}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -535,15 +529,15 @@ function EditorialPanel({
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,11,24,0.02)_0%,rgba(6,11,24,0.06)_42%,rgba(6,11,24,0.76)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(255,255,255,0.22)_0%,transparent_100%)]" />
 
-        <div className="relative z-10 flex flex-1 flex-col p-5 md:p-6 lg:p-7">
-          <div className="flex items-center justify-end gap-3">
-            {cta ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/24 bg-white/14 px-3.5 py-1.5 text-[12px] font-semibold text-white backdrop-blur-sm transition-all duration-300 group-hover:bg-white/24">
-                {cta}
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </span>
-            ) : null}
-          </div>
+      <div className="relative z-10 flex flex-1 flex-col p-5 md:p-6 lg:p-7">
+        <div className="flex items-center justify-end gap-3">
+          {cta ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/24 bg-white/14 px-3.5 py-1.5 text-[12px] font-semibold text-white backdrop-blur-sm transition-all duration-300 group-hover:bg-white/24">
+              {cta}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </span>
+          ) : null}
+        </div>
 
         <div
           className="mt-auto max-w-[440px]"
@@ -552,9 +546,8 @@ function EditorialPanel({
             transition: 'transform 500ms cubic-bezier(0.16,1,0.3,1)',
           }}
         >
-          <h3 className={`font-medium leading-[1.1] tracking-[-0.03em] text-white ${
-            compact ? 'text-[clamp(1rem,1.6vw,1.35rem)]' : 'max-w-[16ch] text-[clamp(1.4rem,2.6vw,2.6rem)]'
-          }`}>
+          <h3 className={`font-medium leading-[1.1] tracking-[-0.03em] text-white ${compact ? 'text-[clamp(1rem,1.6vw,1.35rem)]' : 'max-w-[16ch] text-[clamp(1.4rem,2.6vw,2.6rem)]'
+            }`}>
             {title}
           </h3>
           {description ? <p className={`max-w-sm text-white/70 ${compact ? 'mt-2 text-[11px] leading-5' : 'mt-4 text-[13px] leading-6'}`}>{description}</p> : null}
@@ -565,11 +558,11 @@ function EditorialPanel({
 }
 
 function PackageCard({
-  eyebrow,
+  _eyebrow,
   title,
   descriptor,
   meta,
-  mood,
+  _mood,
   image,
   to,
   cta,
@@ -604,9 +597,8 @@ function PackageCard({
 
         <div className="mt-auto max-w-[280px]">
           <h3
-            className={`max-w-[16ch] tracking-tight transition-all duration-500 ${
-              active ? 'text-[30px] leading-[1.1]' : 'text-[27px] leading-[1.12]'
-            }`}
+            className={`max-w-[16ch] tracking-tight transition-all duration-500 ${active ? 'text-[30px] leading-[1.1]' : 'text-[27px] leading-[1.12]'
+              }`}
             style={{ fontWeight: 700, color: '#ffffff' }}
           >
             {title}
@@ -816,9 +808,9 @@ function FeaturedPackagesSection() {
     <section className="bg-white py-14 text-slate-950 md:py-20">
       <div className="mx-auto max-w-[1460px] px-6 md:px-8 lg:px-10">
         <SectionHeader
-          eyebrow="Camp nổi bật"
+          eyebrow="Camp sắp tới"
           title="Camp đang mở."
-          description="Từ cuối tuần ngắn tới race week."
+          description="Từ cuối tuần ngắn tới race week tập trung."
           action={{ label: 'Xem tất cả camp', to: '/camps' }}
         />
 
@@ -853,8 +845,9 @@ function ExperienceFlowSection() {
 
       <div className="relative mx-auto max-w-[1460px] px-6 md:px-8 lg:px-10">
         <SectionHeader
-          eyebrow="Trong camp"
-          title="Một ngày ở camp trông như thế này."
+          eyebrow="Chi tiết"
+          title="Lịch trình hoạt động."
+          description="Thiết kế chuẩn bị cho những giải đấu quan trọng nhất của bạn."
         />
 
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
@@ -870,8 +863,8 @@ function ExperienceFlowSection() {
                 </div>
                 <div className="mt-4 px-1">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#2C4ACE]/60">{`Nhịp ${item.step}`}</p>
-                  <h3 className="mt-2 text-[20px] font-semibold tracking-[-0.04em] text-slate-950">{item.title}</h3>
-                  <p className="mt-2 max-w-[22ch] text-[13px] leading-6 text-slate-600">{item.description}</p>
+                  <h3 className="mt-2 text-[20px] font-semibold tracking-[-0.04em] text-slate-950">{index === 1 ? 'Brick làm quen địa hình' : index === 2 ? 'Buổi brick chính' : item.title}</h3>
+                  <p className="mt-2 max-w-[22ch] text-[13px] leading-6 text-slate-600">{index === 1 ? 'Cảm nhận đường, gió và kiểm tra thiết bị.' : index === 2 ? 'Race simulation với professional support.' : item.description}</p>
                 </div>
               </div>
             </VisualReveal>
@@ -882,42 +875,18 @@ function ExperienceFlowSection() {
   );
 }
 
-function DestinationHighlightsSection() {
-  const [lead, ...rest] = destinationHighlights;
-
-  return (
-    <>
-      <FullBleedFeature
-        image={lead.image}
-        alt={lead.title}
-        label={lead.eyebrow}
-        title={
-          <>
-            Tập ngay tại điểm đến.
-            <br />
-            Không chỉ đứng cạnh nó.
-          </>
-        }
-        description={lead.description}
-        to="/destinations"
-        cta="Xem guide điểm đến"
-      />
-
-      <section className="bg-[#f4f7ff] px-6 py-8 text-slate-950 md:px-8 md:py-10 lg:px-10">
-        <div className="mx-auto grid max-w-[1460px] grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {rest.map((item, index) => (
-            <VisualReveal key={item.title} delay={index * 90}>
-              <EditorialPanel image={item.image} alt={item.title} title={item.title} description={item.description} className="min-h-[320px]" cta={item.cta} to={item.to} compact />
-            </VisualReveal>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
 
 function MemoriesSection() {
-  const [stories, setStories] = useState<any[]>([]);
+  const [stories, setStories] = useState<{
+    title: string;
+    destination: string;
+    image: string;
+    to: string;
+    person: string;
+    role: string;
+    avatar: string;
+    quote: string;
+  }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -1026,7 +995,7 @@ function MemoriesSection() {
                   <div className="max-w-[480px]">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{item.destination}</p>
                     <h3 className="mt-3 text-[22px] font-medium leading-[1.1] tracking-[-0.03em] text-slate-950">{item.title}</h3>
-                    <p className="mt-4 text-[14px] leading-7 text-slate-700">"{item.quote}"</p>
+                    <p className="mt-4 text-[14px] leading-7 text-slate-700">&quot;{item.quote}&quot;</p>
                     <div className="mt-4 flex items-center gap-3">
                       <ImageWithFallback src={item.avatar} alt={item.person} className="h-10 w-10 rounded-full object-cover" loading="lazy" />
                       <div>
@@ -1050,9 +1019,13 @@ function MemoriesSection() {
 }
 
 function IncludedSection() {
-  const includedItems = [
-    { icon: ShieldCheck, title: 'Nhóm nhỏ, support chắc hơn', description: 'Mọi thứ đủ rõ để bạn tập tốt, nhưng vẫn giữ được cảm giác của một chuyến đi đẹp.' },
-    ...includedSupport,
+  const customIncluded = [
+    { title: 'Lưu trú gần route tập', description: 'Ưu tiên vị trí, giấc ngủ và nhịp sinh hoạt tối ưu cho việc tập luyện.' },
+    { title: 'Dinh dưỡng trọn gói', description: 'Đầy đủ bữa sáng, trưa, tối được thiết kế phù hợp cho vận động viên.' },
+    { title: 'Workshop & Tư vấn', description: 'Chia sẻ từ các chuyên gia về kỹ thuật, pacing và chiến thuật thi đấu.' },
+    { title: 'Thiết lập route bơi', description: 'Bố trí phao tiêu, thuyền support và đảm bảo an toàn tuyệt đối khi bơi biển.' },
+    { title: 'Hậu cần & Tiếp tế', description: 'Xe hỗ trợ, nước uống, điện giải, gel và recovery phục vụ suốt các buổi tập.' },
+    { title: 'Nhóm giới hạn', description: 'Ít người hơn, chăm sóc kỹ hơn và dễ dàng kết nối cùng đồng đội.' },
   ];
 
   return (
@@ -1060,24 +1033,18 @@ function IncludedSection() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_14%,rgba(4,237,247,0.08),transparent_24%)]" />
       <div className="relative mx-auto max-w-[1460px] px-6 md:px-8 lg:px-10">
         <SectionHeader
-          eyebrow="Bao gồm"
-          title="Những gì đã có trong giá."
-          description="Không cần phải lo thêm gì khi đến camp."
+          eyebrow="Tiện ích"
+          title="Chi phí trọn gói bao gồm."
+          description="Dòng chảy chuẩn bị mượt mà, không cần lo thêm gì khi đến camp."
         />
 
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {includedItems.map((item, index) => (
+          {customIncluded.map((item, index) => (
             <VisualReveal key={item.title} delay={index * 70}>
               <div className="group rounded-[20px] border border-white/40 bg-white/60 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_16px_rgba(15,23,42,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white/60 hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_16px_48px_rgba(15,23,42,0.08)]">
-                {'icon' in item && item.icon ? (
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#eef2ff] text-[#2C4ACE] transition-colors duration-300 group-hover:bg-[#2C4ACE] group-hover:text-white">
-                    <item.icon className="h-5 w-5" />
-                  </div>
-                ) : (
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#eef2ff] text-[#2C4ACE] transition-colors duration-300 group-hover:bg-[#2C4ACE] group-hover:text-white">
-                    <ShieldCheck className="h-5 w-5" />
-                  </div>
-                )}
+                <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#eef2ff] text-[#2C4ACE] transition-colors duration-300 group-hover:bg-[#2C4ACE] group-hover:text-white">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
                 <h3 className="mt-5 text-[22px] font-semibold leading-[1.08] tracking-[-0.04em] text-slate-950">{item.title}</h3>
                 <p className="mt-3 max-w-[32ch] text-[13px] leading-6 text-slate-600">{item.description}</p>
               </div>
@@ -1181,16 +1148,60 @@ export default function TrainingCampHub() {
 
       <CampNavigation />
       <Hero />
+      <PartnerSection />
       <QuickFactsBar />
-      <DestinationShowcaseSection />
       <FeaturedPackagesSection />
       <ExperienceFlowSection />
-      <DestinationHighlightsSection />
+      <DestinationShowcaseSection />
       <MemoriesSection />
       <IncludedSection />
       <FinalCTASection />
       <CampFooter />
       <ChatBubble />
     </div>
+  );
+}
+
+function PartnerSection() {
+  const partners = [
+    'IRONMAN', 'TRIFACTOR', 'Vietnam FesTRIval', 'GOPEAKS', 'Magene', 
+    'FITZONE', 'TRIKIDS', 'Tempo', '137 degrees', 'Chidory', 
+    'V-race', 'Upace', 'Leomo', 'Tailwind', 'Garmin'
+  ];
+
+  return (
+    <section className="bg-white py-12 overflow-hidden">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <p className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-10">
+          Đồng hành cùng các giải đấu & đối tác lớn
+        </p>
+        <div className="relative">
+          <div className="flex animate-marquee whitespace-nowrap gap-12 items-center">
+            {partners.map((name, i) => (
+              <span key={i} className="text-xl md:text-2xl font-black italic tracking-tighter text-slate-200 hover:text-[#162E97] transition-colors duration-300">
+                {name}
+              </span>
+            ))}
+            {/* Duplicate for infinite effect */}
+            {partners.map((name, i) => (
+              <span key={`dup-${i}`} className="text-xl md:text-2xl font-black italic tracking-tighter text-slate-200 hover:text-[#162E97] transition-colors duration-300">
+                {name}
+              </span>
+            ))}
+          </div>
+          <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-white to-transparent z-10" />
+          <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-white to-transparent z-10" />
+        </div>
+      </div>
+      <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+          animation: marquee 30s linear infinite;
+        }
+      `}</style>
+    </section>
   );
 }

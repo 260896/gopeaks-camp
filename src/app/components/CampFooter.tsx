@@ -68,7 +68,7 @@ export function CampFooter() {
             </div>
 
             <p className="mt-6 max-w-sm text-[14px] leading-7 text-slate-600">
-              Gopeaks xây dựng training camp theo hướng destination-first: tập tốt, ở hợp lý và giữ trải nghiệm gọn gàng từ lúc lên đường tới lúc về.
+              Chúng tôi xây dựng các kỳ tập huấn tập trung vào hiệu quả thực tế, hỗ trợ vận động viên tối ưu từ khâu nghỉ ngơi đến kiến thức thể thao và chiến thuật thi đấu.
             </p>
 
             <div className="mt-6 space-y-3 text-[14px] text-slate-600">

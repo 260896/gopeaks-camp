@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { getPostBySlug } from '@/lib/api';
+import { fetchWPPostBySlug, fetchRankMathHead } from '../../lib/wordpress';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -24,10 +24,10 @@ export async function generateMetadata({
     params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
     const { slug } = await params;
-    const post = await getPostBySlug(slug);
+    const post = await fetchWPPostBySlug(slug);
     if (!post) return {};
 
-    const head = post.seoHead ?? '';
+    const head = await fetchRankMathHead(post.link) || '';
 
     const title = getMetaContent(head, 'title') || post.title.rendered;
     const description = getMetaContent(head, 'description') || '';
@@ -66,7 +66,7 @@ export default async function PostDetailPage({
     params: Promise<{ slug: string }>;
 }) {
     const { slug } = await params;
-    const post = await getPostBySlug(slug);
+    const post = await fetchWPPostBySlug(slug);
     if (!post) return notFound();
 
     const categories: { id: number; name: string; slug: string }[] =
@@ -117,10 +117,10 @@ export default async function PostDetailPage({
             )}
 
             {/* Thumbnail */}
-            {post.thumbnail && (
+            {post._embedded?.['wp:featuredmedia']?.[0]?.source_url && (
                 <div className="relative w-full aspect-video mb-8 rounded-xl overflow-hidden">
                     <img
-                        src={post.thumbnail}
+                        src={post._embedded['wp:featuredmedia'][0].source_url}
                         alt={post.title.rendered}
                         className="w-full h-full object-cover"
                     />

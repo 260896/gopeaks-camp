@@ -13,6 +13,7 @@ import {
   PageContainer,
   PageHero,
   PrimaryLinkButton,
+  PrimaryButton,
   Reveal,
   SectionHeading,
   SecondaryLinkButton,
@@ -20,6 +21,8 @@ import {
 } from '../../components/camp/CampSiteUI';
 import { CAMP_COACHES, CAMP_FAQ, CAMP_IMAGES, getCampById, type UpcomingCamp } from '../../data/campData';
 import { usePageSEO } from '../../hooks/usePageSEO';
+import { useRankMathSEO } from '../../hooks/useRankMathSEO';
+import { RegistrationModal } from '../../components/camp/RegistrationModal';
 import { fetchWPCampBySlug, mapWPCampToUpcomingCamp } from '../../lib/wordpress';
 
 type ItineraryBlock = 'PRACTICE' | 'TRANSITION' | 'ANALYSIS' | 'RACE' | 'SOCIAL' | 'LOGISTICS';
@@ -677,6 +680,7 @@ export default function CampDetail() {
   const [activeDay, setActiveDay] = useState('');
   const [selectedPricing, setSelectedPricing] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
   useEffect(() => {
     if (!camp && id) {
@@ -709,6 +713,8 @@ export default function CampDetail() {
     camp?.seoDescription ?? 'Khám phá các training camp và race-cation của Gopeaks.',
   );
 
+  useRankMathSEO(camp?.link || null);
+
   const campCoaches = useMemo(() => {
     if (!camp) {
       return [];
@@ -734,6 +740,11 @@ export default function CampDetail() {
     ...(campCoaches.length ? [{ label: 'Coach', href: '#coach-dong-hanh' }] : []),
     { label: 'FAQ', href: '#faq' },
   ];
+
+  const handleRegisterClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsRegisterModalOpen(true);
+  };
 
   if (loading) {
     return (
@@ -805,7 +816,7 @@ export default function CampDetail() {
           { label: 'Lưu trú', value: camp.stay },
           { label: 'Môn chính', value: camp.disciplines.slice(0, 2).join(' • ') },
         ]}
-        primaryAction={{ label: 'Đăng ký camp', to: `/apply?camp=${camp.id}` }}
+        primaryAction={{ label: 'Đăng ký camp', onClick: handleRegisterClick }}
         secondaryAction={{ label: 'Xem camps khác', to: '/camps' }}
         compact
       />
@@ -861,7 +872,7 @@ export default function CampDetail() {
                 <p className="mt-4 max-w-2xl text-[15px] leading-7 text-slate-500">{camp.routeBrief}</p>
 
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                  <PrimaryLinkButton to={`/apply?camp=${camp.id}`}>Giữ chỗ ngay</PrimaryLinkButton>
+                  <PrimaryButton onClick={handleRegisterClick}>Giữ chỗ ngay</PrimaryButton>
                   <SecondaryLinkButton to="/travel">
                     Xem lưu trú & di chuyển
                   </SecondaryLinkButton>
@@ -1069,9 +1080,11 @@ export default function CampDetail() {
 
               return (
                 <VisualReveal key={option.name} delay={index * 70}>
-                  <Link
-                    to={`/apply?camp=${camp.id}&pricing=${index}`}
-                    onClick={() => setSelectedPricing(index)}
+                  <button
+                    onClick={(e) => {
+                      setSelectedPricing(index);
+                      handleRegisterClick(e);
+                    }}
                     className={`group flex h-full w-full flex-col rounded-[30px] border p-6 text-left backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 ${active
                         ? 'border-[#5d78ff]/40 bg-white/80 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_24px_64px_rgba(44,74,206,0.16)] ring-1 ring-[#5d78ff]/20'
                         : 'border-white/40 bg-white/60 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_16px_rgba(15,23,42,0.04)] hover:border-white/60 hover:bg-white/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_16px_48px_rgba(15,23,42,0.08)]'
@@ -1109,7 +1122,7 @@ export default function CampDetail() {
                       Đăng ký camp
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                     </div>
-                  </Link>
+                  </button>
                 </VisualReveal>
               );
             })}
@@ -1475,8 +1488,8 @@ export default function CampDetail() {
               </div>
 
               <div className="mt-10 flex flex-wrap gap-4">
-                <Link
-                  to={`/apply?camp=${camp.id}&pricing=${selectedPricing}`}
+                <button
+                  onClick={handleRegisterClick}
                   className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5"
                   style={{
                     background: 'linear-gradient(135deg, #2C4ACE, #162E97)',
@@ -1485,7 +1498,7 @@ export default function CampDetail() {
                 >
                   Đăng ký ngay
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </button>
 
                 <Link
                   to="/contact"
@@ -1501,6 +1514,10 @@ export default function CampDetail() {
 
       <CampFooter />
       <ChatBubble />
+      <RegistrationModal 
+        isOpen={isRegisterModalOpen} 
+        onClose={() => setIsRegisterModalOpen(false)} 
+      />
     </div>
   );
 }

@@ -5,14 +5,48 @@ export const WP_URL = 'https://sub.gopeaks.coach/wp-json/wp/v2';
 export interface WPCamp {
   id: number;
   slug: string;
+  link: string;
   title: { rendered: string };
   content: { rendered: string };
   featured_media: number;
   acf: {
-    banner: any; 
+    banner?: string | { url?: string; source_url?: string }; 
     image_banner?: string;
-    location: string;
-// ... (lines 14-46 unchanged) ...
+    location?: string;
+    coach?: Array<string | { post_title?: string; title?: { rendered?: string }; name?: string }>;
+    camp_experience?: Array<Record<string, unknown>>;
+    service_camp?: Array<Record<string, unknown>>;
+    participation_fee?: Array<{
+      name?: string;
+      title?: string;
+      price?: string;
+      note?: string;
+      summary?: string;
+      featured?: boolean;
+    }>;
+    go_camp?: Array<{
+      day?: string | number;
+      title?: string;
+      activities?: string | Array<string | { text?: string }>;
+    }>;
+    timeline_camp?: Array<{
+      id?: string;
+      label?: string;
+      date?: string;
+      summary?: string;
+      items?: Array<{
+        time?: string;
+        title?: string;
+        details?: string | string[];
+      }>;
+    }>;
+    competition_camp?: string;
+    'time-camp'?: string;
+    duration?: string;
+    price?: string;
+    max_people?: string | number;
+    number_slot_people?: string | number;
+    accommodation_camp?: string;
   };
   _embedded?: {
     'wp:featuredmedia'?: Array<{ 
@@ -24,7 +58,7 @@ export interface WPCamp {
 
 const CACHE_EXPIRATION_MS = 5 * 60 * 1000; // 5 minutes
 
-async function fetchWithCache(url: string) {
+async function fetchWithCache<T>(url: string): Promise<T> {
   if (typeof window !== 'undefined') {
     try {
       const cached = sessionStorage.getItem(url);
@@ -34,14 +68,12 @@ async function fetchWithCache(url: string) {
           return data;
         }
       }
-    } catch (e) {
+    } catch {
       // Ignore sessionStorage parsing or access issues
     }
   }
 
-  const res = await fetch(url, {
-    next: { revalidate: 60 }
-  });
+  const res = await fetch(url);
   
   if (!res.ok) {
     throw new Error(`Failed to fetch ${url}`);
@@ -52,7 +84,7 @@ async function fetchWithCache(url: string) {
   if (typeof window !== 'undefined') {
     try {
       sessionStorage.setItem(url, JSON.stringify({ data, timestamp: Date.now() }));
-    } catch (e) {
+    } catch {
       // Ignore quota exceeded or other storage errors
     }
   }
@@ -112,7 +144,7 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
   // Handle coaches
   let coaches: string[] = [];
   if (Array.isArray(acf.coach)) {
-    coaches = acf.coach.map((c: any) => {
+    coaches = acf.coach.map((c: string | { post_title?: string; title?: { rendered?: string }; name?: string }) => {
       if (typeof c === 'string') return c;
       return c.post_title || c.title?.rendered || c.name || '';
     });
@@ -144,18 +176,18 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
         title: i.title || '',
         activities: typeof i.activities === 'string' 
           ? i.activities.split('\n').filter(a => a.trim()) 
-          : (Array.isArray(i.activities) ? (i.activities as any[]).map(a => typeof a === 'object' ? (a.text || Object.values(a)[0]) : a) : [])
+          : (Array.isArray(i.activities) ? (i.activities as unknown[]).map(a => typeof a === 'object' && a !== null ? ((a as { text?: string }).text || Object.values(a)[0]) : a) : [])
       }))
     : [];
 
   const programDays = Array.isArray(acf.timeline_camp)
     ? acf.timeline_camp.map(day => ({
-        id: day.id || `day-${Math.random().toString(36).substr(2, 9)}`,
+        id: day.id || `day-${Math.random().toString(36).slice(2, 9)}`,
         label: day.label || '',
         date: day.date || '',
         summary: day.summary || '',
         items: Array.isArray(day.items) 
-          ? day.items.map((it: any) => ({
+          ? day.items.map((it: { time?: string; title?: string; details?: string | string[] }) => ({
               time: it.time || '',
               title: it.title || '',
               details: typeof it.details === 'string' ? [it.details] : (Array.isArray(it.details) ? it.details : [])
@@ -200,13 +232,14 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
 export interface WPPost {
   id: number;
   slug: string;
+  link: string;
   title: { rendered: string };
   excerpt: { rendered: string };
   content: { rendered: string };
   featured_media: number;
   categories: number[];
   tags: number[];
-  acf: any;
+  acf?: Record<string, unknown>;
   rank_math_description?: string;
   head?: string;
   seoHead?: string;
@@ -234,18 +267,21 @@ export async function fetchWPStories(): Promise<WPPost[]> {
 }
 
 /**
- * Fetches a single story by its slug
+ * Fetches a single post by its slug (generic)
  */
-export async function fetchWPStoryBySlug(slug: string): Promise<WPPost | null> {
+export async function fetchWPPostBySlug(slug: string): Promise<WPPost | null> {
   const url = `${WP_URL}/posts?slug=${slug}&_embed`;
   try {
     const posts = await fetchWithCache(url);
     return posts.length > 0 ? posts[0] : null;
   } catch (err) {
-    console.error(`Failed to fetch story with slug ${slug} from WordPress:`, err);
+    console.error(`Failed to fetch post with slug ${slug} from WordPress:`, err);
     return null;
   }
 }
+
+// Alias for backward compatibility
+export const fetchWPStoryBySlug = fetchWPPostBySlug;
 
 /**
  * Maps WordPress Post Data to a format compatible with the Stories page
@@ -278,4 +314,21 @@ export function mapWPPostToStory(post: WPPost) {
       avatar: CAMP_IMAGES.coachOne
     }
   };
+}
+
+/**
+ * Fetches RankMath SEO Head for a given WordPress URL
+ */
+export async function fetchRankMathHead(url: string): Promise<string | null> {
+  const reqUrl = `https://sub.gopeaks.coach/wp-json/rankmath/v1/getHead?url=${encodeURIComponent(url)}`;
+  try {
+    const res = await fetchWithCache(reqUrl);
+    if (res && res.success && res.head) {
+      return res.head;
+    }
+    return null;
+  } catch (err) {
+    console.error('Failed to fetch RankMath SEO head for:', url, err);
+    return null;
+  }
 }

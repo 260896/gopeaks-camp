@@ -120,6 +120,38 @@ export function DataPill({
   );
 }
 
+export function PrimaryButton({
+  onClick,
+  children,
+  light = false,
+  className = '',
+}: {
+  onClick: (e: React.MouseEvent) => void;
+  children: ReactNode;
+  light?: boolean;
+  className?: string;
+}) {
+  const background = light ? '#ffffff' : `linear-gradient(135deg, ${BRAND_SOFT} 0%, ${BRAND} 52%, ${BRAND_DARK} 100%)`;
+  const color = light ? '#0f172a' : '#ffffff';
+  const shadow = light ? '0 8px 18px rgba(255,255,255,0.18)' : '0 12px 28px rgba(44,74,206,0.18)';
+
+  return (
+    <button
+      onClick={onClick}
+      className={`edge-glow-btn edge-glow-ready inline-flex rounded-full p-[1.5px] transition-all duration-300 ${className}`}
+      style={{ boxShadow: shadow }}
+    >
+      <span
+        className="edge-glow-btn__inner inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
+        style={{ background, color }}
+      >
+        {children}
+        <ArrowRight className="h-4 w-4" />
+      </span>
+    </button>
+  );
+}
+
 export function PrimaryLinkButton({
   to,
   children,
@@ -370,7 +402,7 @@ export function PageHero({
   image: string;
   chips?: string[];
   metrics?: Array<{ label: string; value: string }>;
-  primaryAction?: { label: string; to: string };
+  primaryAction?: { label: string; to?: string; onClick?: (e: React.MouseEvent) => void };
   secondaryAction?: { label: string; to: string };
   compact?: boolean;
 }) {
@@ -410,7 +442,11 @@ export function PageHero({
 
           {(primaryAction || secondaryAction) ? (
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              {primaryAction ? <PrimaryLinkButton to={primaryAction.to}>{primaryAction.label}</PrimaryLinkButton> : null}
+              {primaryAction?.to ? (
+                <PrimaryLinkButton to={primaryAction.to}>{primaryAction.label}</PrimaryLinkButton>
+              ) : primaryAction?.onClick ? (
+                <PrimaryButton onClick={primaryAction.onClick}>{primaryAction.label}</PrimaryButton>
+              ) : null}
               {secondaryAction ? <SecondaryLinkButton to={secondaryAction.to} light>{secondaryAction.label}</SecondaryLinkButton> : null}
             </div>
           ) : null}
