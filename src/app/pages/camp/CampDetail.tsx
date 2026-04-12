@@ -794,7 +794,7 @@ export default function CampDetail() {
     );
   }
 
-  const detailedCampTimeline = getDetailedCampTimeline(camp.id);
+  const detailedCampTimeline = getDetailedCampTimeline(camp.id) || (camp.programDays?.[0]?.periods?.length ? camp.programDays : null);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f4f7ff] text-slate-950">

@@ -10,34 +10,69 @@ export interface WPCamp {
   content: { rendered: string };
   featured_media: number;
   acf: {
-    banner?: string | { url?: string; source_url?: string }; 
+    banner?: string | number | { url?: string; source_url?: string }; 
     image_banner?: string;
     location?: string;
-    coach?: Array<string | { post_title?: string; title?: { rendered?: string }; name?: string }>;
-    camp_experience?: Array<Record<string, unknown>>;
-    service_camp?: Array<Record<string, unknown>>;
+    coach?: string | Array<string | { post_title?: string; title?: { rendered?: string }; name?: string }>;
+    camp_experience?: Array<{
+      title_camp_experience?: string;
+      content_camp_experience?: string;
+      highlight?: string;
+      text?: string;
+    }>;
+    service_camp?: Array<{
+      item?: string;
+      text?: string;
+      service_name?: string;
+    }>;
     participation_fee?: Array<{
       name?: string;
       title?: string;
+      package_name?: string;
+      room_type?: string;
       price?: string;
+      price_package?: string;
       note?: string;
+      short_desc?: string;
       summary?: string;
+      long_desc?: string;
       featured?: boolean;
+      is_featured?: boolean;
+      badge?: string;
     }>;
     go_camp?: Array<{
       day?: string | number;
       title?: string;
       activities?: string | Array<string | { text?: string }>;
+      location_camp?: string;
+      address?: string;
     }>;
     timeline_camp?: Array<{
       id?: string;
       label?: string;
+      day_title?: string;
+      day_heading?: string;
       date?: string;
+      date_timeline?: string;
       summary?: string;
+      summary_timeline?: string;
+      sections?: Array<{
+        section_name?: string;
+        activities?: Array<{
+          time?: string;
+          title?: string;
+          description?: string;
+          type?: string;
+        }>;
+      }>;
       items?: Array<{
         time?: string;
+        time_start_end?: string;
         title?: string;
+        title_item?: string;
         details?: string | string[];
+        desc_item?: string;
+        type?: string;
       }>;
     }>;
     competition_camp?: string;
@@ -47,6 +82,10 @@ export interface WPCamp {
     max_people?: string | number;
     number_slot_people?: string | number;
     accommodation_camp?: string;
+    stay_features?: string | string[];
+    training_features?: string | string[];
+    workshop_topics?: string | string[];
+    safety_features?: string | string[];
   };
   _embedded?: {
     'wp:featuredmedia'?: Array<{ 
@@ -152,28 +191,36 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
 
   // Mapping logic for repeaters with sub-field name detection
   const highlights = Array.isArray(acf.camp_experience) 
-    ? acf.camp_experience.map(i => i.highlight || i.text || Object.values(i)[0] as string) 
+    ? acf.camp_experience.map(i => i.title_camp_experience || i.highlight || i.text || Object.values(i)[0] as string) 
     : [];
 
   const included = Array.isArray(acf.service_camp) 
-    ? acf.service_camp.map(i => i.item || i.text || Object.values(i)[0] as string) 
+    ? acf.service_camp.map(i => i.service_name || i.item || i.text || Object.values(i)[0] as string) 
+    : [];
+
+  const notIncluded = Array.isArray((acf as any).not_included_camp) 
+    ? (acf as any).not_included_camp.map((i: any) => i.item || i.text || Object.values(i)[0] as string) 
+    : [];
+
+  const logistics = Array.isArray((acf as any).logistics_camp) 
+    ? (acf as any).logistics_camp.map((i: any) => i.item || i.text || Object.values(i)[0] as string) 
     : [];
 
   const pricingOptions = Array.isArray(acf.participation_fee) 
     ? acf.participation_fee.map(i => ({
-        name: i.name || '',
-        title: i.title || '',
-        price: i.price || '',
-        note: i.note || '',
-        summary: i.summary || '',
-        featured: !!i.featured
+        name: i.package_name || i.room_type || i.name || 'Gói Camp',
+        title: i.package_name || i.title || 'Trọn gói',
+        price: i.price_package || i.price || 'Liên hệ',
+        note: i.short_desc || i.note || '',
+        summary: i.long_desc || i.summary || '',
+        featured: !!(i.is_featured || i.featured || i.badge?.toLowerCase().includes('phổ biến'))
       }))
     : [];
 
   const itinerary = Array.isArray(acf.go_camp)
     ? acf.go_camp.map(i => ({
         day: Number(i.day) || 1,
-        title: i.title || '',
+        title: i.title || i.location_camp || '',
         activities: typeof i.activities === 'string' 
           ? i.activities.split('\n').filter(a => a.trim()) 
           : (Array.isArray(i.activities) ? (i.activities as unknown[]).map(a => typeof a === 'object' && a !== null ? ((a as { text?: string }).text || Object.values(a)[0]) : a) : [])
@@ -181,19 +228,55 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
     : [];
 
   const programDays = Array.isArray(acf.timeline_camp)
-    ? acf.timeline_camp.map(day => ({
-        id: day.id || `day-${Math.random().toString(36).slice(2, 9)}`,
-        label: day.label || '',
-        date: day.date || '',
-        summary: day.summary || '',
-        items: Array.isArray(day.items) 
-          ? day.items.map((it: { time?: string; title?: string; details?: string | string[] }) => ({
-              time: it.time || '',
-              title: it.title || '',
-              details: typeof it.details === 'string' ? [it.details] : (Array.isArray(it.details) ? it.details : [])
-            }))
-          : []
-      }))
+    ? acf.timeline_camp.map(day => {
+        // Handle new timeline structure (sections + activities)
+        if (day.sections && Array.isArray(day.sections)) {
+          return {
+            id: day.id || `day-${Math.random().toString(36).slice(2, 9)}`,
+            label: day.day_title || day.label || 'Day',
+            subtitle: day.day_heading || '',
+            date: day.date || '',
+            summary: day.summary || '',
+            periods: day.sections.map(sec => ({
+              label: sec.section_name || '',
+              entries: Array.isArray(sec.activities) 
+                ? sec.activities.map(it => ({
+                    time: it.time || '',
+                    title: it.title || '',
+                    description: it.description || '',
+                    block: (it.type?.toUpperCase() || 'LOGISTICS') as any
+                  }))
+                : []
+            })),
+            items: [] // legacy compatibility
+          };
+        }
+        // Handle legacy/alternate structure (items)
+        const items = Array.isArray(day.items) 
+            ? day.items.map((it: any) => ({
+                time: it.time || it.time_start_end || '',
+                title: it.title || it.title_item || '',
+                description: typeof it.description === 'string' ? it.description : (typeof it.details === 'string' ? it.details : (Array.isArray(it.details) ? it.details.join('\n') : (it.desc_item || ''))),
+                details: typeof it.details === 'string' ? [it.details] : (Array.isArray(it.details) ? it.details : (it.desc_item ? [it.desc_item] : []))
+              }))
+            : [];
+
+        return {
+          id: day.id || `day-${Math.random().toString(36).slice(2, 9)}`,
+          label: day.day_title || day.label || '',
+          subtitle: day.day_heading || '',
+          date: day.date || day.date_timeline || '',
+          summary: day.summary || day.summary_timeline || '',
+          periods: items.length > 0 ? [{ label: 'Chi tiết', entries: items.map(it => ({ 
+            time: it.time, 
+            title: it.title, 
+            description: it.description, 
+            details: it.details,
+            block: (it as any).type?.toUpperCase() || 'LOGISTICS' 
+          })) }] : [],
+          items: items
+        }
+      })
     : [];
 
   return {
@@ -204,6 +287,7 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
     subtitle: wpCamp.title.rendered || 'Đang cập nhật',
     seoTitle: `${acf.competition_camp || wpCamp.title.rendered || 'Camp Gopeaks'} | Gopeaks`,
     seoDescription: '', 
+    link: wpCamp.link, // Pass through the link for RankMath
     date: acf['time-camp'] || 'Đang cập nhật',
     duration: acf.duration || 'Đang cập nhật',
     disciplines: ['Triathlon'], 
@@ -216,16 +300,20 @@ export function mapWPCampToUpcomingCamp(wpCamp: WPCamp) {
     gallery: [finalImageUrl],
     coaches: coaches.length ? coaches : ['Huấn luyện viên Gopeaks'],
     highlights: highlights.length ? highlights : ['Đang cập nhật'],
-    overview: (wpCamp.content?.rendered || '').replace(/<[^>]*>?/gm, '').substring(0, 200) || 'Đang cập nhật',
+    overview: (wpCamp.content?.rendered || '').replace(/<[^>]*>?/gm, '').substring(0, 1000) || 'Đang cập nhật',
     itinerary: itinerary,
     included: included.length ? included : ['Đang cập nhật'],
-    notIncluded: [],
+    notIncluded: notIncluded,
     packages: [],
     pricingOptions: pricingOptions,
     programDays: programDays,
-    logistics: [],
+    logistics: logistics,
     stay: acf.accommodation_camp || 'Đang cập nhật',
-    routeBrief: 'Đang cập nhật'
+    routeBrief: (acf as any).brief_route || (acf as any).route_brief || 'Đang cập nhật',
+    stayFeatures: Array.isArray(acf.stay_features) ? acf.stay_features : (typeof acf.stay_features === 'string' ? [acf.stay_features] : []),
+    trainingFeatures: Array.isArray(acf.training_features) ? acf.training_features : (typeof acf.training_features === 'string' ? [acf.training_features] : []),
+    workshopTopics: Array.isArray(acf.workshop_topics) ? acf.workshop_topics : (typeof acf.workshop_topics === 'string' ? [acf.workshop_topics] : []),
+    safetyFeatures: Array.isArray(acf.safety_features) ? acf.safety_features : (typeof acf.safety_features === 'string' ? [acf.safety_features] : []),
   };
 }
 
